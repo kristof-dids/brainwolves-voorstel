@@ -28,24 +28,14 @@ def sub(s, old, new, count=1):
 
 PREVIEW_HEAD = """<meta name="robots" content="noindex, nofollow, noarchive">
 <style>
-.pvbar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#FFC7A8;color:#0A0410;font:500 13.5px/1.35 Archivo,system-ui,sans-serif;padding:12px 14px;border-radius:3px;box-shadow:0 12px 32px rgba(0,0,0,.28);max-width:340px}
-.pvbar b{font-weight:800}.pvbar a{color:#0A0410;font-weight:700}
-.pvbar label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700;cursor:pointer}
-.pvbar .links{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
 .toon .nieuw{background:#FFF1A6;color:#1A1A1A;box-shadow:0 0 0 3px #FFF1A6;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .toon .nieuw .hero__punt{color:inherit}
 .pvmsg{display:block;margin-top:10px;padding:10px 12px;background:#E7E3DD;color:#1A1A1A;font-size:14px}
-@media (max-width:640px){.pvbar{right:16px;max-width:none}}
-</style>"""
+@media (max-width:640px){</style>"""
 
-PREVIEW_BAR = """<div class="pvbar" role="note"><b>Preview</b> · voorstel van tekstwijzigingen, niet de live site. Formulieren verzenden niets.
-<label><input type="checkbox" id="pvToggle" checked> Toon wijzigingen</label>
-<div class="links"><a href="{up}voorstel/">Overzicht wijzigingen →</a><a href="{live}" rel="nofollow">Huidige pagina</a></div></div>
-<script>
-(function(){var b=document.body,t=document.getElementById('pvToggle');b.classList.add('toon');
-t.addEventListener('change',function(){b.classList.toggle('toon',t.checked)});
+PREVIEW_BAR = """<script>
 document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();
-var f=e.target;if(!f.querySelector('.pvmsg')){var m=document.createElement('p');m.className='pvmsg';m.textContent='Preview: er is niets verzonden.';f.appendChild(m);}},true);})();
+var f=e.target;if(!f.querySelector('.pvmsg')){var m=document.createElement('p');m.className='pvmsg';m.textContent='Preview: er is niets verzonden.';f.appendChild(m);}},true);
 </script>"""
 
 
@@ -156,7 +146,10 @@ def aanbod_html():
 
 
 AANBOD_CSS = """<style>
-.aanbod{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;align-items:stretch}
+.aanbod{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:stretch}
+@media (max-width:860px){.aanbod{grid-template-columns:1fr}}
+.aanbod .card--format{max-width:none;width:100%}
+.aanbod .card--format img{aspect-ratio:16/9;object-fit:cover;width:100%}
 .aanbod .card--format{display:flex;flex-direction:column}
 .aanbod-nav{margin-top:28px;font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
 .aanbod-nav a{color:#CC0000;text-decoration:none}
