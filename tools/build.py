@@ -289,7 +289,8 @@ def faq():
 def css():
     for p in (ROOT / "_astro").glob("*.css"):
         t = p.read_text(encoding="utf-8")
-        p.write_text(t.replace("url(/assets/", "url(../assets/"), encoding="utf-8")
+        t = re.sub(r'url\((["\']?)/(assets|fonts)/', r'url(\1../\2/', t)
+        p.write_text(t, encoding="utf-8")
 
 
 if __name__ == "__main__":
