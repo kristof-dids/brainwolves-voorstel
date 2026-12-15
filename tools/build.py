@@ -231,7 +231,7 @@ MOEILIJK = band("verandering", "light", "Het moeilijke deel",
 
 HOE = band("hoe", "light", "Hoe we werken",
     "Niet getrouwd met technologie. Wel met je resultaat.",
-    "Technologie verandert elk kwartaal. Je processen, rollen en beslissingen gaan jaren mee. Daar investeren we in: bedrijven doorgronden en iedereen duurzaam meenemen naar succes.",
+    "Technologie verandert elk kwartaal. Je processen, rollen en beslissingen gaan jaren mee. Onze passie is niet de techniek, maar bedrijven echt begrijpen en iedereen duurzaam gidsen naar succes: directie, medewerkers en klanten.",
     [(None, "Geen vaste leverancier", "We hangen niet vast aan een platform, pakket of model. De technologie kiezen we op het einde, en we houden die keuze omkeerbaar."),
      (None, "Bouwen als het past", "Soms bouwen we zelf, soms een partner, soms niemand. We zeggen vooraf wie bouwt en waarom."),
      (None, "Overdraagbaar", "Wat de analyse oplevert, kan elke bouwer uitvoeren. Je bent nooit verplicht om met ons verder te gaan.")],
@@ -311,6 +311,9 @@ def home():
     s = sub(s, '<section class="band band--light" id="formats">', HOE + '<section class="band band--greige" id="formats">')
     s = sub(s, '<section class="band band--greige" id="team">', '<section class="band band--light" id="team">')
     s = sub(s, '<section class="contact" id="contact">', GESPREK + '<section class="contact" id="contact">')
+    s = sub(s, '<p class="scanvraag">Waar staat je bedrijf in AI?</p>', '<p class="scanvraag">Is je organisatie klaar voor AI? En je processen?</p>')
+    s = sub(s, '<p class="whisper__note">De scan meet organisatie, gedrag en kennis.</p>', '<p class="whisper__note">De scan meet organisatie, processen, gedrag en kennis.</p>')
+    s = sub(s, '<p class="whisper__note">Een onderbouwde, indicatieve diagnose en gespreksstarter.</p>', '<p class="whisper__note">Een onderbouwde, indicatieve diagnose. Je resultaat neem je mee naar het gratis gesprek van 30 minuten.</p>')
     (ROOT / "index.html").write_text(s, encoding="utf-8")
 
 
