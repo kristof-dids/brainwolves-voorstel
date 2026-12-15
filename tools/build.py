@@ -69,6 +69,7 @@ def relink(s, up):
 
 
 def wrap_preview(s, up, live):
+    s = s.replace("© 2026 Brainwolves · Onafhankelijke AI-beslispartner", "© 2026 Brainwolves · Technologie-agnostische AI-beslispartner")
     s = sub(s, "</head>", PREVIEW_HEAD + "</head>")
     s = sub(s, "</body>", PREVIEW_BAR.replace("{up}", up).replace("{live}", live) + "</body>")
     return s
