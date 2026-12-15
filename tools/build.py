@@ -71,6 +71,7 @@ def relink(s, up):
 
 
 def wrap_preview(s, up, live):
+    s = s.replace('<a href="https://www.brainwolves.be/inzichten/"> Inzichten </a>', "")  # tijdelijk uit het menu
     s = re.sub(r'<a href="(?:\.\./)?#methode"> Werkwijze </a>', f'<a href="{up}aanpak/"> Aanpak </a><a href="{up}mensen/"> Mensen </a>', s)
     s = re.sub(r'<a href="(?:\.\./)?#formats"> Workshops en Trainingen </a>', f'<a href="{up}workshops/"> Workshops en Trainingen </a>', s)
     s = sub(s, "</head>", KAARTLINK_CSS + "</head>")
