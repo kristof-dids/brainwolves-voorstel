@@ -68,6 +68,7 @@ def strip_tracking(s):
 def relink(s, up):
     """Eigen bestanden relatief, pagina's die niet in de preview zitten naar de live site."""
     s = re.sub(r'(src|href)="/(_astro|assets|fonts)/', rf'\1="{up}\2/', s)
+    s = re.sub(r'url\((/)(fonts|assets)/', rf'url({up}\2/', s)
     s = re.sub(r'href="/(favicon[^"]*)"', rf'href="{up}\1"', s)
     s = s.replace('href="/faq/"', f'href="{up}faq/"')
     s = s.replace('href="/?onderwerp=', f'href="{up}?onderwerp=')
