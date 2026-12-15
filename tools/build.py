@@ -198,7 +198,7 @@ AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span
 <p class="band__outro" data-reveal>Na elke stap dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p> <p class="band__actie" data-reveal><a class="btn btn--primary" href="#boek" data-book data-onderwerp="Verhelderingsgesprek">Plan een verhelderingsgesprek</a></p> </div>"""
 
 
-def band(id_, kleur, kicker, h2, lede, kaarten, slot=""):
+def band(id_, kleur, kicker, h2, lede, kaarten, slot="", voor=""):
     """Nieuwe sectie in de stijl van de bestaande site."""
     k = "".join(
         f'<article class="card--stap" data-reveal>{f"<p class=card__num>{n}</p>" if n else ""}'
@@ -208,7 +208,7 @@ def band(id_, kleur, kicker, h2, lede, kaarten, slot=""):
     return (f'<section class="band band--{kleur}" id="{id_}"><div class="wrap">'
             f'<p class="kicker" data-reveal><span class="kicker__rule"></span><span>{kicker}</span></p>'
             f'<div class="lede lede--breed"><h2 data-reveal>{h2}</h2>{lede_html}</div>'
-            f'<div class="werk">{k}</div>{slot}</div></section> ')
+            f'{voor}<div class="werk">{k}</div>{slot}</div></section> ')
 
 
 HERKEN = band("herken", "light", "Herken je dit?",
@@ -221,13 +221,35 @@ HERKEN = band("herken", "light", "Herken je dit?",
      ("05", "Een voorstel dat je niet kan beoordelen", "Een leverancier heeft iets op tafel gelegd, en je weet niet of het de juiste vraag beantwoordt."),
      ("06", "Kennis in hoofden", "Mensen houden informatie bij zich, omdat het systeem hen niet helpt, of omdat het veiliger voelt.")])
 
+KOST = """<style>
+.kost{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;margin-top:48px;padding:36px;background:#fff;border:1px solid #E4E2DF;border-top:3px solid #CC0000;border-radius:3px}
+.kost h3{font-size:clamp(22px,2.2vw,28px);line-height:1.2;margin:0 0 14px}
+.kost p{margin:0}
+.kost__graf{display:grid;gap:22px}
+.kost__rij{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.kost__lbl{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#1A1A1A}
+.kost__balk{display:flex;min-height:56px;border-radius:2px;overflow:hidden;font-size:14px;font-weight:700;line-height:1.25}
+.kost__balk span{display:flex;align-items:center;padding:8px 14px}
+.kost__denk{background:#FFD3C4;color:#0A0410}
+.kost__bouw{background:#0A0410;color:#fff}
+.kost__kort{min-width:max-content;flex-shrink:0}
+.kost__noot{font-size:13px;color:#6e6e6e;margin-top:2px!important}
+@media (max-width:900px){.kost{grid-template-columns:1fr;gap:32px;padding:26px 22px}}
+@media (max-width:480px){.kost__rij{grid-template-columns:1fr;gap:8px}.kost__balk{font-size:13px}.kost__balk span{padding:8px 10px}}
+</style>
+<div class="kost" data-reveal><div><h3>Het wordt niet per se goedkoper. Het geld verschuift.</h3><p>De bouw wordt een fractie van de kost. Het denkwerk wordt het belangrijkste deel: bedrijven en processen doorlichten, knopen doorhakken, workflows en rollen veranderen, en mensen meenemen. Daar zit het rendement, en daar gaat het meestal mis.</p></div>
+<div class="kost__graf" role="img" aria-label="Illustratie: vroeger ging het meeste budget naar bouwen, vandaag naar het denkwerk ervoor.">
+<div class="kost__rij"><span class="kost__lbl">Vroeger</span><div class="kost__balk"><span class="kost__denk kost__kort" style="width:24%">Denkwerk</span><span class="kost__bouw" style="width:76%">Bouwen</span></div></div>
+<div class="kost__rij"><span class="kost__lbl">Vandaag</span><div class="kost__balk"><span class="kost__denk" style="width:70%">Doorlichten, beslissen, veranderen</span><span class="kost__bouw kost__kort" style="width:30%">Bouwen</span></div></div>
+<p class="kost__noot">Illustratief, geen meting.</p></div></div>"""
+
 MOEILIJK = band("verandering", "light", "Het moeilijke deel",
     "Het moeilijkste is zelden de technologie.",
-    "Een nieuwe tool installeren lukt in een week. Een organisatie die anders gaat werken, niet. Het wordt ook niet per se goedkoper: het geld verschuift van bouwen naar denkwerk. Daar zit het rendement, en daar gaat het meestal mis.",
+    "Een nieuwe tool installeren lukt in een week. Een organisatie die anders gaat werken, niet. Daar helpen we bij, van de eerste vraag tot het moment dat het nieuwe werk vanzelf loopt.",
     [(None, "Knopen doorhakken", "Een doorlichting zonder beslissing is een rapport in een la. We eindigen bij keuzes die je in je directie kan verdedigen."),
      (None, "Workflows veranderen", "Stappen schrappen die alleen bestonden omwille van een oude beperking. Het werk eenvoudiger maken vóór het te automatiseren."),
      (None, "Rollen herdenken", "Wie beslist, wie controleert, wie tekent. Als AI meewerkt, verschuiven rollen. Dat leggen we expliciet vast."),
-     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")])
+     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")], voor=KOST)
 
 HOE = band("hoe", "light", "Hoe we werken",
     "Niet getrouwd met technologie. Wel met je resultaat.",
