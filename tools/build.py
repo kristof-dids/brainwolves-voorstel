@@ -71,6 +71,9 @@ def relink(s, up):
 
 
 def wrap_preview(s, up, live):
+    s = re.sub(r'<a href="(?:\.\./)?#methode"> Werkwijze </a>', f'<a href="{up}aanpak/"> Aanpak </a><a href="{up}mensen/"> Mensen </a>', s)
+    s = re.sub(r'<a href="(?:\.\./)?#formats"> Workshops en Trainingen </a>', f'<a href="{up}workshops/"> Workshops en Trainingen </a>', s)
+    s = sub(s, "</head>", KAARTLINK_CSS + "</head>")
     s = s.replace("© 2026 Brainwolves · Onafhankelijke AI-beslispartner", "© 2026 Brainwolves · Technologie-agnostische AI-beslispartner")
     s = sub(s, "</head>", PREVIEW_HEAD + "</head>")
     s = sub(s, "</body>", PREVIEW_BAR.replace("{up}", up).replace("{live}", live) + "</body>")
@@ -195,6 +198,8 @@ def subpagina(map_, titel, html, live_pad):
     (ROOT / map_ / "index.html").write_text(s, encoding="utf-8")
 
 
+KAARTLINK_CSS = "<style>.klikbaar{position:relative;transition:box-shadow .2s,transform .2s}.klikbaar:hover{box-shadow:0 16px 36px rgba(10,4,16,.16);transform:translateY(-2px)}.kaartlink::after{content:\"\";position:absolute;inset:0;z-index:1}.kaartlink{color:#CC0000;font-weight:700;text-decoration:none;margin-top:14px;display:inline-block}.kaartlink:focus-visible{outline:2px solid #CC0000;outline-offset:3px}</style>"
+
 AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span class="kicker__rule"></span><span>Aanpak · The Decision Framework</span></p> <h2 data-reveal>Eerst doorgronden. Dan beslissen. Dan pas bouwen.</h2> <p class="methode__lede methode__lede--sterk" data-reveal>Na elke stap beslis jij of we verdergaan. Het zwaartepunt ligt bij de doorlichting: daar wordt bepaald of de rest de moeite waard is.</p> <p class="methode__lede methode__lede--fijn" data-reveal>Een gedrags- en neurowetenschappelijk onderbouwd proces, dat vertrekt bij je bedrijf en je processen, niet bij de technologie.</p>
 <style>
 .aanpak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px}
@@ -207,21 +212,21 @@ AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span
 .aanpak__door .stap__num{font-size:28px}
 </style>
 <div class="aanpak">
-<article class="card card--stap" data-reveal> <h3><span class="stap__num">00</span> Verhelderingsgesprek</h3> <p class="stap__sub">Gratis</p> <p class="stap__tekst">Je vertelt waar je op vastloopt. Wij stellen de vragen die een doorlichting ook zou stellen, en zeggen eerlijk waar wij zouden starten.</p> <p class="stap__voet">30 minuten · gratis</p> </article>
-<article class="card card--stap" data-reveal> <h3><span class="stap__num">01</span> Doorlichting</h3> <p class="stap__sub">The Decision Sprint · Van ruis naar richting</p> <p class="stap__tekst">Business- en procesanalyse met directie, medewerkers en klanten. Je krijgt:</p> <ul class="stap__tekst"><li>het werk zoals het écht loopt</li><li>welke stappen een oude beperking zijn</li><li>de knopen die doorgehakt moeten worden</li><li>een AI-strategie en roadmap, met een niet-nu-lijst</li><li>een bestek dat elke bouwer kan uitvoeren</li></ul> <p class="stap__voet">Vaste prijs</p> </article>
-<article class="card card--stap" data-reveal> <h3><span class="stap__num">02</span> Herontwerp en bewijs</h3> <p class="stap__sub">The Decision Proof · Van richting naar bewijs</p> <p class="stap__tekst">Nieuwe workflow, rollen en beslisrechten ontwerpen. Het kleinste werkende concept testen in het echte werk, met succes- en stopcriteria die vooraf vastliggen.</p> </article>
-<article class="card card--stap" data-reveal> <h3><span class="stap__num">03</span> Verankeren</h3> <p class="stap__sub">Human &amp; AI Decision Engine · Van bewijs naar rendement</p> <p class="stap__tekst">Bouwen, door ons of door een partner. Rollen en governance vastleggen, en medewerkers psychosociaal begeleiden in hun transitie, tot het nieuwe werk vanzelf loopt.</p> </article>
+<article class="card card--stap klikbaar" data-reveal> <h3><span class="stap__num">00</span> Verhelderingsgesprek</h3> <p class="stap__sub">Gratis</p> <p class="stap__tekst">Je vertelt waar je op vastloopt. Wij stellen de vragen die een doorlichting ook zou stellen, en zeggen eerlijk waar wij zouden starten.</p> <a class="kaartlink" href="aanpak/#gesprek">Meer over deze stap →</a> <p class="stap__voet">30 minuten · gratis</p> </article>
+<article class="card card--stap klikbaar" data-reveal> <h3><span class="stap__num">01</span> Doorlichting</h3> <p class="stap__sub">The Decision Sprint · Van ruis naar richting</p> <p class="stap__tekst">Business- en procesanalyse met directie, medewerkers en klanten. Je krijgt:</p> <ul class="stap__tekst"><li>het werk zoals het écht loopt</li><li>welke stappen een oude beperking zijn</li><li>de knopen die doorgehakt moeten worden</li><li>een AI-strategie en roadmap, met een niet-nu-lijst</li><li>een bestek dat elke bouwer kan uitvoeren</li></ul> <a class="kaartlink" href="aanpak/#doorlichting">Meer over deze stap →</a> <p class="stap__voet">Vaste prijs</p> </article>
+<article class="card card--stap klikbaar" data-reveal> <h3><span class="stap__num">02</span> Herontwerp en bewijs</h3> <p class="stap__sub">The Decision Proof · Van richting naar bewijs</p> <p class="stap__tekst">Nieuwe workflow, rollen en beslisrechten ontwerpen. Het kleinste werkende concept testen in het echte werk, met succes- en stopcriteria die vooraf vastliggen.</p>  <a class="kaartlink" href="aanpak/#bewijs">Meer over deze stap →</a></article>
+<article class="card card--stap klikbaar" data-reveal> <h3><span class="stap__num">03</span> Verankeren</h3> <p class="stap__sub">Human &amp; AI Decision Engine · Van bewijs naar rendement</p> <p class="stap__tekst">Bouwen, door ons of door een partner. Rollen en governance vastleggen, en medewerkers psychosociaal begeleiden in hun transitie, tot het nieuwe werk vanzelf loopt.</p>  <a class="kaartlink" href="aanpak/#verankeren">Meer over deze stap →</a></article>
 </div>
-<article class="card card--stap aanpak__door" data-reveal> <div style="max-width:780px"> <h3><span class="stap__num">∞</span> Doorlopend: samen aan je AI-strategie en roadmap</h3> <p class="stap__tekst">Het landschap verandert elk kwartaal. We bouwen mee aan je AI-strategie en roadmap en houden ze levend: welke beperking is verdwenen, wat werd volwassen, wat mag van de niet-nu-lijst.</p> </div> <a class="btn btn--ghost" href="#boek" data-book data-onderwerp="Verhelderingsgesprek" style="color:#CC0000;border-color:#CC0000">Bespreek je roadmap</a> </article>
+<article class="card card--stap aanpak__door klikbaar" data-reveal> <div style="max-width:780px"> <h3><span class="stap__num">∞</span> Doorlopend: samen aan je AI-strategie en roadmap</h3> <p class="stap__tekst">Het landschap verandert elk kwartaal. We bouwen mee aan je AI-strategie en roadmap en houden ze levend: welke beperking is verdwenen, wat werd volwassen, wat mag van de niet-nu-lijst.</p> <a class="kaartlink" href="aanpak/#roadmap" style="position:static">Meer over de roadmap →</a> </div> <a class="btn btn--ghost" style="position:relative;z-index:2" href="#boek" data-book data-onderwerp="Verhelderingsgesprek" style="color:#CC0000;border-color:#CC0000">Bespreek je roadmap</a> </article>
 <p class="band__outro" data-reveal>Na elke stap dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p> <p class="band__outro" data-reveal><a href="aanpak/" style="color:#FF8A6B;font-weight:700">Meer over de aanpak, stap voor stap →</a></p> <p class="band__actie" data-reveal><a class="btn btn--primary" href="#boek" data-book data-onderwerp="Verhelderingsgesprek">Plan een verhelderingsgesprek</a></p> </div>"""
 
 
 def band(id_, kleur, kicker, h2, lede, kaarten, slot="", voor="", klasse=""):
     """Nieuwe sectie in de stijl van de bestaande site."""
     k = "".join(
-        f'<article class="card--stap" data-reveal>{f"<p class=card__num>{n}</p>" if n else ""}'
-        f'<h3 style="margin:6px 0 10px">{t}</h3><p style="margin:0">{x}</p></article>'
-        for n, t, x in kaarten)
+        f'<article class="card--stap{" klikbaar" if rest else ""}" data-reveal>{f"<p class=card__num>{n}</p>" if n else ""}'
+        f'<h3 style="margin:6px 0 10px">{t}</h3><p style="margin:0">{x}</p>{f"<a class=kaartlink href={rest[0]}>Lees meer →</a>" if rest else ""}</article>'
+        for n, t, x, *rest in kaarten).replace('<article class="card--stap" data-reveal><p class=card__num>', '<article class="card--stap" data-reveal><p class=card__num>')
     lede_html = f'<p data-reveal>{lede}</p>' if lede else ""
     return (f'<section class="band band--{kleur}" id="{id_}"><div class="wrap">'
             f'<p class="kicker" data-reveal><span class="kicker__rule"></span><span>{kicker}</span></p>'
@@ -269,7 +274,7 @@ MOEILIJK = band("verandering", "light", "Het moeilijke deel",
     [(None, "Knopen doorhakken", "Een doorlichting zonder beslissing is een rapport in een la. We eindigen bij keuzes die je in je directie kan verdedigen."),
      (None, "Workflows veranderen", "Stappen schrappen die alleen bestonden omwille van een oude beperking. Het werk eenvoudiger maken vóór het te automatiseren."),
      (None, "Rollen herdenken", "Wie beslist, wie controleert, wie tekent. Als AI meewerkt, verschuiven rollen. Dat leggen we expliciet vast."),
-     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")], voor=KOST, klasse="werk--4", slot='<p class="verder" style="margin-top:28px;font-weight:700"><a href="mensen/" style="color:#CC0000">Hoe we mensen meenemen in verandering →</a></p>')
+     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.", "mensen/")], voor=KOST, klasse="werk--4", slot='<p class="verder" style="margin-top:28px;font-weight:700"><a href="mensen/" style="color:#CC0000">Hoe we mensen meenemen in verandering →</a></p>')
 
 HOE = band("hoe", "light", "Hoe we werken",
     "Niet getrouwd met technologie. Wel met je resultaat.",
