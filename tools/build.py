@@ -176,6 +176,53 @@ def workshops():
     (ROOT / "workshops" / "index.html").write_text(s, encoding="utf-8")
 
 
+def band(id_, kleur, kicker, h2, lede, kaarten, slot=""):
+    """Nieuwe sectie in de stijl van de bestaande site."""
+    k = "".join(
+        f'<article class="card--stap" data-reveal>{f"<p class=card__num>{n}</p>" if n else ""}'
+        f'<h3 style="margin:6px 0 10px">{t}</h3><p style="margin:0">{x}</p></article>'
+        for n, t, x in kaarten)
+    lede_html = f'<p data-reveal>{lede}</p>' if lede else ""
+    return (f'<section class="band band--{kleur}" id="{id_}"><div class="wrap">'
+            f'<p class="kicker" data-reveal><span class="kicker__rule"></span><span>{kicker}</span></p>'
+            f'<div class="lede lede--breed"><h2 data-reveal>{h2}</h2>{lede_html}</div>'
+            f'<div class="werk">{k}</div>{slot}</div></section> ')
+
+
+HERKEN = band("herken", "light", "Herken je dit?",
+    "De meeste problemen zitten niet in de software. Ze zitten ervoor.",
+    "Herken je twee of meer van deze zinnen? Dan zit de winst waarschijnlijk niet in een nieuwe tool, maar in het werk eromheen.",
+    [("01", "Een Excel tussen twee systemen", "Iedereen gebruikt hem, niemand weet nog waarom."),
+     ("02", "«Zo doen we het altijd.»", "Ook als de reden waarom al jaren verdwenen is."),
+     ("03", "Dubbel werk", "Dezelfde gegevens worden twee of drie keer ingetikt, in verschillende tools."),
+     ("04", "Een pilot zonder resultaat", "Er draait een AI-pilot, maar niemand kan zeggen wat hij opgeleverd heeft."),
+     ("05", "Een voorstel dat je niet kan beoordelen", "Een leverancier heeft iets op tafel gelegd, en je weet niet of het de juiste vraag beantwoordt."),
+     ("06", "Kennis in hoofden", "Mensen houden informatie bij zich, omdat het systeem hen niet helpt, of omdat het veiliger voelt.")])
+
+MOEILIJK = band("verandering", "light", "Het moeilijke deel",
+    "Het moeilijkste is zelden de technologie.",
+    "Een nieuwe tool installeren lukt in een week. Een organisatie die anders gaat werken, niet. Het wordt ook niet per se goedkoper: het geld verschuift van bouwen naar denkwerk. Daar zit het rendement, en daar gaat het meestal mis.",
+    [(None, "Knopen doorhakken", "Een doorlichting zonder beslissing is een rapport in een la. We eindigen bij keuzes die je in je directie kan verdedigen."),
+     (None, "Workflows veranderen", "Stappen schrappen die alleen bestonden omwille van een oude beperking. Het werk eenvoudiger maken vóór het te automatiseren."),
+     (None, "Rollen herdenken", "Wie beslist, wie controleert, wie tekent. Als AI meewerkt, verschuiven rollen. Dat leggen we expliciet vast."),
+     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")])
+
+HOE = band("hoe", "light", "Hoe we werken",
+    "Niet getrouwd met technologie. Wel met je resultaat.",
+    "Technologie verandert elk kwartaal. Je processen, rollen en beslissingen gaan jaren mee. Daar investeren we in: bedrijven doorgronden en iedereen duurzaam meenemen naar succes.",
+    [(None, "Geen vaste leverancier", "We hangen niet vast aan een platform, pakket of model. De technologie kiezen we op het einde, en we houden die keuze omkeerbaar."),
+     (None, "Bouwen als het past", "Soms bouwen we zelf, soms een partner, soms niemand. We zeggen vooraf wie bouwt en waarom."),
+     (None, "Overdraagbaar", "Wat de analyse oplevert, kan elke bouwer uitvoeren. Je bent nooit verplicht om met ons verder te gaan.")],
+    slot='<p class="band__outro" data-reveal style="margin-top:40px"><strong>Wij zeggen je ook wanneer je beter géén AI bouwt.</strong></p>')
+
+GESPREK = band("gesprek", "greige", "Het eerste gesprek",
+    "Je hebt niets te verliezen. Hooguit een omweg.",
+    "Geen verkooppraatje, geen demo van een tool, geen offerte. Een gesprek van 30 minuten met iemand van de roedel.",
+    [("01", "Je vertelt waar je op vastloopt", "Een proces, een beslissing, een voorstel van een leverancier of gewoon een onbehaaglijk gevoel over AI."),
+     ("02", "Wij stellen de lastige vragen", "Dezelfde vragen die een doorlichting zou stellen. Vaak zie je daar al een omweg die niet meer nodig is."),
+     ("03", "Je krijgt onze eerlijke eerste lezing", "Waar wij zouden starten, en wanneer je ons niet nodig hebt.")])
+
+
 # ---------------------------------------------------------------- homepage
 def home():
     s = fetch("/")
@@ -217,7 +264,7 @@ def home():
             " <p class=\"stap__tekst\">Het resultaat? Rendement en een sterkere organisatie die klaar is voor de volgende stap.</p>")
     s = sub(s, '<p class="band__outro" data-reveal>Na elke fase valt dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p>',
             '<p class="band__outro" data-reveal>Na elke fase valt dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p>'
-            ' <p class="band__outro" data-reveal>' + N("We zijn niet getrouwd met technologie: soms bouwen we zelf, soms een partner, soms niemand. Wat we aanraden, volgt uit de analyse. En we bouwen mee aan je AI-strategie en roadmap, en houden die samen levend in een landschap dat snel verandert.") + "</p>")
+            ' <p class="band__outro" data-reveal>' + N("Doorlopend bouwen we mee aan je AI-strategie en roadmap, en houden die samen levend in een landschap dat snel verandert.") + "</p>")
 
     # Workshops en Trainingen: korte band, volledig aanbod op een subpagina
     s = re.sub(r'(?s)(<section class="band band--light" id="formats">).*?</section>',
@@ -235,6 +282,11 @@ def home():
 
     s = relink(s, "")
     s = wrap_preview(s, "", LIVE + "/")
+    s = sub(s, '<section class="band band--greige" id="infrastructuur"', HERKEN + '<section class="band band--greige" id="infrastructuur"')
+    s = sub(s, '<section class="band band--greige" id="methode">', MOEILIJK + '<section class="band band--greige" id="methode">')
+    s = sub(s, '<section class="band band--light" id="formats">', HOE + '<section class="band band--greige" id="formats">')
+    s = sub(s, '<section class="band band--greige" id="team">', '<section class="band band--light" id="team">')
+    s = sub(s, '<section class="contact" id="contact">', GESPREK + '<section class="contact" id="contact">')
     (ROOT / "index.html").write_text(s, encoding="utf-8")
 
 
