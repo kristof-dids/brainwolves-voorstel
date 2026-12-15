@@ -176,6 +176,27 @@ def workshops():
     (ROOT / "workshops" / "index.html").write_text(s, encoding="utf-8")
 
 
+AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span class="kicker__rule"></span><span>Aanpak · The Decision Framework</span></p> <h2 data-reveal>Eerst doorgronden. Dan beslissen. Dan pas bouwen.</h2> <p class="methode__lede methode__lede--sterk" data-reveal>Na elke stap beslis jij of we verdergaan. Het zwaartepunt ligt bij de doorlichting: daar wordt bepaald of de rest de moeite waard is.</p> <p class="methode__lede methode__lede--fijn" data-reveal>Een gedrags- en neurowetenschappelijk onderbouwd proces, dat vertrekt bij je bedrijf en je processen, niet bij de technologie.</p>
+<style>
+.aanpak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px}
+@media (max-width:1100px){.aanpak{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.aanpak{grid-template-columns:1fr}}
+.aanpak .card--stap{display:flex;flex-direction:column}
+.aanpak ul{margin:4px 0 0;padding-left:18px}.aanpak li{margin:4px 0}
+.aanpak .stap__voet{margin-top:auto;padding-top:16px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#CC0000}
+.aanpak__door{margin-top:20px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.aanpak__door .stap__num{font-size:28px}
+</style>
+<div class="aanpak">
+<article class="card card--stap" data-reveal> <h3><span class="stap__num">00</span> Verhelderingsgesprek</h3> <p class="stap__sub">Gratis</p> <p class="stap__tekst">Je vertelt waar je op vastloopt. Wij stellen de vragen die een doorlichting ook zou stellen, en zeggen eerlijk waar wij zouden starten.</p> <p class="stap__voet">30 minuten · gratis</p> </article>
+<article class="card card--stap" data-reveal> <h3><span class="stap__num">01</span> Doorlichting</h3> <p class="stap__sub">The Decision Sprint · Van ruis naar richting</p> <p class="stap__tekst">Business- en procesanalyse met directie, medewerkers en klanten. Je krijgt:</p> <ul class="stap__tekst"><li>het werk zoals het écht loopt</li><li>welke stappen een oude beperking zijn</li><li>de knopen die doorgehakt moeten worden</li><li>een AI-strategie en roadmap, met een niet-nu-lijst</li><li>een bestek dat elke bouwer kan uitvoeren</li></ul> <p class="stap__voet">Vaste prijs</p> </article>
+<article class="card card--stap" data-reveal> <h3><span class="stap__num">02</span> Herontwerp en bewijs</h3> <p class="stap__sub">The Decision Proof · Van richting naar bewijs</p> <p class="stap__tekst">Nieuwe workflow, rollen en beslisrechten ontwerpen. Het kleinste werkende concept testen in het echte werk, met succes- en stopcriteria die vooraf vastliggen.</p> </article>
+<article class="card card--stap" data-reveal> <h3><span class="stap__num">03</span> Verankeren</h3> <p class="stap__sub">Human &amp; AI Decision Engine · Van bewijs naar rendement</p> <p class="stap__tekst">Bouwen, door ons of door een partner. Rollen en governance vastleggen, en medewerkers psychosociaal begeleiden in hun transitie, tot het nieuwe werk vanzelf loopt.</p> </article>
+</div>
+<article class="card card--stap aanpak__door" data-reveal> <div style="max-width:780px"> <h3><span class="stap__num">∞</span> Doorlopend: samen aan je AI-strategie en roadmap</h3> <p class="stap__tekst">Het landschap verandert elk kwartaal. We bouwen mee aan je AI-strategie en roadmap en houden ze levend: welke beperking is verdwenen, wat werd volwassen, wat mag van de niet-nu-lijst.</p> </div> <a class="btn btn--ghost" href="#boek" data-book data-onderwerp="Verhelderingsgesprek" style="color:#CC0000;border-color:#CC0000">Bespreek je roadmap</a> </article>
+<p class="band__outro" data-reveal>Na elke stap dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p> <p class="band__actie" data-reveal><a class="btn btn--primary" href="#boek" data-book data-onderwerp="Verhelderingsgesprek">Plan een verhelderingsgesprek</a></p> </div>"""
+
+
 def band(id_, kleur, kicker, h2, lede, kaarten, slot=""):
     """Nieuwe sectie in de stijl van de bestaande site."""
     k = "".join(
@@ -282,6 +303,8 @@ def home():
 
     s = relink(s, "")
     s = wrap_preview(s, "", LIVE + "/")
+    a = s.index('id="methode"'); a = s.index('<div class="wrap">', a); b = s.index('</section>', a)
+    s = s[:a] + AANPAK + " " + s[b:]
     s = sub(s, '<section class="band band--greige" id="infrastructuur"', HERKEN + '<section class="band band--greige" id="infrastructuur"')
     s = sub(s, '<section class="band band--greige" id="methode">', MOEILIJK + '<section class="band band--greige" id="methode">')
     s = sub(s, '<section class="band band--light" id="formats">', HOE + '<section class="band band--greige" id="formats">')
