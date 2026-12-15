@@ -6,6 +6,8 @@ het team de wijzigingen kan aan- en uitzetten.
 Gebruik: python3 -I tools/build.py   (vanuit de root van deze repo)
 """
 import re, sys, urllib.request, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from subpaginas import SUB_CSS, aanpak_html, mensen_html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIVE = "https://www.brainwolves.be"
@@ -177,6 +179,22 @@ def workshops():
     (ROOT / "workshops" / "index.html").write_text(s, encoding="utf-8")
 
 
+def subpagina(map_, titel, html, live_pad):
+    s = fetch("/")
+    s = strip_tracking(s)
+    s = re.sub(r"<title>[^<]*</title>", f"<title>{titel} · Brainwolves (preview)</title>", s)
+    a, b = s.index("<main"), s.index("</main>") + len("</main>")
+    s = s[:a] + '<main id="hoofdinhoud" tabindex="-1">' + html + "</main>" + s[b:]
+    s = s.replace('href="#formats"', 'href="../workshops/"')
+    s = re.sub(r'href="#(blindspot|infrastructuur|methode|team|contact|boek)"', r'href="../#\1"', s)
+    s = s.replace('href="#top"', 'href="../"')
+    s = sub(s, "</head>", SUB_CSS + KOST_CSS + "</head>")
+    s = relink(s, "../")
+    s = wrap_preview(s, "../", LIVE + live_pad)
+    (ROOT / map_).mkdir(exist_ok=True)
+    (ROOT / map_ / "index.html").write_text(s, encoding="utf-8")
+
+
 AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span class="kicker__rule"></span><span>Aanpak · The Decision Framework</span></p> <h2 data-reveal>Eerst doorgronden. Dan beslissen. Dan pas bouwen.</h2> <p class="methode__lede methode__lede--sterk" data-reveal>Na elke stap beslis jij of we verdergaan. Het zwaartepunt ligt bij de doorlichting: daar wordt bepaald of de rest de moeite waard is.</p> <p class="methode__lede methode__lede--fijn" data-reveal>Een gedrags- en neurowetenschappelijk onderbouwd proces, dat vertrekt bij je bedrijf en je processen, niet bij de technologie.</p>
 <style>
 .aanpak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:48px}
@@ -195,10 +213,10 @@ AANPAK = """<div class="wrap"> <p class="kicker kicker--light" data-reveal><span
 <article class="card card--stap" data-reveal> <h3><span class="stap__num">03</span> Verankeren</h3> <p class="stap__sub">Human &amp; AI Decision Engine · Van bewijs naar rendement</p> <p class="stap__tekst">Bouwen, door ons of door een partner. Rollen en governance vastleggen, en medewerkers psychosociaal begeleiden in hun transitie, tot het nieuwe werk vanzelf loopt.</p> </article>
 </div>
 <article class="card card--stap aanpak__door" data-reveal> <div style="max-width:780px"> <h3><span class="stap__num">∞</span> Doorlopend: samen aan je AI-strategie en roadmap</h3> <p class="stap__tekst">Het landschap verandert elk kwartaal. We bouwen mee aan je AI-strategie en roadmap en houden ze levend: welke beperking is verdwenen, wat werd volwassen, wat mag van de niet-nu-lijst.</p> </div> <a class="btn btn--ghost" href="#boek" data-book data-onderwerp="Verhelderingsgesprek" style="color:#CC0000;border-color:#CC0000">Bespreek je roadmap</a> </article>
-<p class="band__outro" data-reveal>Na elke stap dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p> <p class="band__actie" data-reveal><a class="btn btn--primary" href="#boek" data-book data-onderwerp="Verhelderingsgesprek">Plan een verhelderingsgesprek</a></p> </div>"""
+<p class="band__outro" data-reveal>Na elke stap dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p> <p class="band__outro" data-reveal><a href="aanpak/" style="color:#FF8A6B;font-weight:700">Meer over de aanpak, stap voor stap →</a></p> <p class="band__actie" data-reveal><a class="btn btn--primary" href="#boek" data-book data-onderwerp="Verhelderingsgesprek">Plan een verhelderingsgesprek</a></p> </div>"""
 
 
-def band(id_, kleur, kicker, h2, lede, kaarten, slot="", voor=""):
+def band(id_, kleur, kicker, h2, lede, kaarten, slot="", voor="", klasse=""):
     """Nieuwe sectie in de stijl van de bestaande site."""
     k = "".join(
         f'<article class="card--stap" data-reveal>{f"<p class=card__num>{n}</p>" if n else ""}'
@@ -208,7 +226,7 @@ def band(id_, kleur, kicker, h2, lede, kaarten, slot="", voor=""):
     return (f'<section class="band band--{kleur}" id="{id_}"><div class="wrap">'
             f'<p class="kicker" data-reveal><span class="kicker__rule"></span><span>{kicker}</span></p>'
             f'<div class="lede lede--breed"><h2 data-reveal>{h2}</h2>{lede_html}</div>'
-            f'{voor}<div class="werk">{k}</div>{slot}</div></section> ')
+            f'{voor}<div class="werk {klasse}">{k}</div>{slot}</div></section> ')
 
 
 HERKEN = band("herken", "light", "Herken je dit?",
@@ -221,7 +239,9 @@ HERKEN = band("herken", "light", "Herken je dit?",
      ("05", "Een voorstel dat je niet kan beoordelen", "Een leverancier heeft iets op tafel gelegd, en je weet niet of het de juiste vraag beantwoordt."),
      ("06", "Kennis in hoofden", "Mensen houden informatie bij zich, omdat het systeem hen niet helpt, of omdat het veiliger voelt.")])
 
-KOST = """<style>
+KOST_CSS = """<style>.werk--4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.werk--4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.werk--4{grid-template-columns:1fr}}</style>"""
+
+KOST = KOST_CSS + """<style>
 .kost{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;margin-top:48px;padding:36px;background:#fff;border:1px solid #E4E2DF;border-top:3px solid #CC0000;border-radius:3px}
 .kost h3{font-size:clamp(22px,2.2vw,28px);line-height:1.2;margin:0 0 14px}
 .kost p{margin:0}
@@ -249,7 +269,7 @@ MOEILIJK = band("verandering", "light", "Het moeilijke deel",
     [(None, "Knopen doorhakken", "Een doorlichting zonder beslissing is een rapport in een la. We eindigen bij keuzes die je in je directie kan verdedigen."),
      (None, "Workflows veranderen", "Stappen schrappen die alleen bestonden omwille van een oude beperking. Het werk eenvoudiger maken vóór het te automatiseren."),
      (None, "Rollen herdenken", "Wie beslist, wie controleert, wie tekent. Als AI meewerkt, verschuiven rollen. Dat leggen we expliciet vast."),
-     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")], voor=KOST)
+     (None, "Mensen erdoor", "Wie zich bedreigd voelt, is geen weerstand om weg te werken. We betrekken medewerkers in hun eigen transitie en kijken ook naar de psychosociale kant: rol, status, zekerheid.")], voor=KOST, klasse="werk--4", slot='<p class="verder" style="margin-top:28px;font-weight:700"><a href="mensen/" style="color:#CC0000">Hoe we mensen meenemen in verandering →</a></p>')
 
 HOE = band("hoe", "light", "Hoe we werken",
     "Niet getrouwd met technologie. Wel met je resultaat.",
@@ -389,5 +409,8 @@ def css():
 
 
 if __name__ == "__main__":
-    home(); faq(); workshops(); css()
-    print("Preview gebouwd: index.html, faq/, workshops/")
+    home(); faq(); workshops()
+    subpagina("aanpak", "Aanpak", aanpak_html(band), "/#methode")
+    subpagina("mensen", "Mensen in verandering", mensen_html(band), "/")
+    css()
+    print("Preview gebouwd: index.html, faq/, workshops/, aanpak/, mensen/")
