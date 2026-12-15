@@ -1,9 +1,12 @@
-# Brainwolves: voorstel herwerking website (preview)
+# Brainwolves: voorstel tekstwijzigingen website (preview)
 
 Interne preview, niet geïndexeerd (meta robots noindex + Disallow in dids.be/robots.txt).
+Geen nieuw concept: de live pagina's van brainwolves.be met gerichte tekstwijzigingen, in het geel gemarkeerd.
 
-- `/` voorstel nieuwe homepage
-- `/voorstel/` toelichting: positionering, aanbod, scan, conversie, beslispunten
-- `/procescheck/` prototype van de nieuwe scan
+- `/` homepage
+- `/workshops/` nieuwe subpagina met keynotes, workshops, training en coaching
+- `/faq/` FAQ
+- `/voorstel/` overzicht van de wijzigingen en de beslispunten
 
-Formulieren verzenden niets. Foto's, logo en lettertype komen van brainwolves.be.
+Bouwen: `python3 -I tools/build.py` haalt de live pagina's op en past de wijzigingen toe.
+Tracking (GTM, Cookiebot, Matomo) wordt eruit gehaald; formulieren verzenden niets.

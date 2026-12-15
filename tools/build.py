@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Bouwt de preview: haalt de live homepage en FAQ van brainwolves.be op en past
+gerichte tekstwijzigingen toe. Nieuwe tekst staat in <span class="nieuw">, zodat
+het team de wijzigingen kan aan- en uitzetten.
+
+Gebruik: python3 -I tools/build.py   (vanuit de root van deze repo)
+"""
+import re, sys, urllib.request, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LIVE = "https://www.brainwolves.be"
+
+
+def fetch(path):
+    with urllib.request.urlopen(LIVE + path) as r:
+        return r.read().decode("utf-8")
+
+
+def N(t):
+    return f'<span class="nieuw">{t}</span>'
+
+
+def sub(s, old, new, count=1):
+    if old not in s:
+        sys.exit(f"Niet gevonden in live HTML, build gestopt:\n  {old[:120]}")
+    return s.replace(old, new, count)
+
+
+PREVIEW_HEAD = """<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+.pvbar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#FFC7A8;color:#0A0410;font:500 13.5px/1.35 Archivo,system-ui,sans-serif;padding:12px 14px;border-radius:3px;box-shadow:0 12px 32px rgba(0,0,0,.28);max-width:340px}
+.pvbar b{font-weight:800}.pvbar a{color:#0A0410;font-weight:700}
+.pvbar label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700;cursor:pointer}
+.pvbar .links{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.toon .nieuw{background:#FFF1A6;color:#1A1A1A;box-shadow:0 0 0 3px #FFF1A6;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.toon .nieuw .hero__punt{color:inherit}
+.pvmsg{display:block;margin-top:10px;padding:10px 12px;background:#E7E3DD;color:#1A1A1A;font-size:14px}
+@media (max-width:640px){.pvbar{right:16px;max-width:none}}
+</style>"""
+
+PREVIEW_BAR = """<div class="pvbar" role="note"><b>Preview</b> · voorstel van tekstwijzigingen, niet de live site. Formulieren verzenden niets.
+<label><input type="checkbox" id="pvToggle" checked> Toon wijzigingen</label>
+<div class="links"><a href="{up}voorstel/">Overzicht wijzigingen →</a><a href="{live}" rel="nofollow">Huidige pagina</a></div></div>
+<script>
+(function(){var b=document.body,t=document.getElementById('pvToggle');b.classList.add('toon');
+t.addEventListener('change',function(){b.classList.toggle('toon',t.checked)});
+document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();
+var f=e.target;if(!f.querySelector('.pvmsg')){var m=document.createElement('p');m.className='pvmsg';m.textContent='Preview: er is niets verzonden.';f.appendChild(m);}},true);})();
+</script>"""
+
+
+def strip_tracking(s):
+    s = re.sub(r'<script id="Cookiebot"[^>]*></script>', "", s)
+    s = re.sub(r"(?s)<script>\s*window\.dataLayer.*?</script>", "", s)
+    s = re.sub(r"(?s)<script>\(function\(w,d,s,l,i\).*?</script>", "", s)
+    s = re.sub(r"(?s)<noscript><iframe src=\"https://www\.googletagmanager[^<]*</iframe></noscript>", "", s)
+    s = re.sub(r"(?s)<script>\s*var _paq.*?</script>", "", s)
+    s = re.sub(r'(?s)<script type="application/ld\+json">.*?</script>', "", s)
+    s = re.sub(r'<link rel="(canonical|alternate)"[^>]*>', "", s)
+    s = re.sub(r'<meta name="robots"[^>]*>', "", s)
+    s = re.sub(r'<!--(?:(?!-->).)*?(matomo|google tag manager|cookiebot)(?:(?!-->).)*?-->', '', s, flags=re.I | re.S)
+    for k in ("googletagmanager", "cookiebot", "matomo", "_paq"):
+        if k in s.lower():
+            sys.exit(f"Tracking niet volledig verwijderd: {k}")
+    return s
+
+
+def relink(s, up):
+    """Eigen bestanden relatief, pagina's die niet in de preview zitten naar de live site."""
+    s = re.sub(r'(src|href)="/(_astro|assets|fonts)/', rf'\1="{up}\2/', s)
+    s = re.sub(r'href="/(favicon[^"]*)"', rf'href="{up}\1"', s)
+    s = s.replace('href="/faq/"', f'href="{up}faq/"')
+    s = s.replace('href="/?onderwerp=', f'href="{up}?onderwerp=')
+    s = re.sub(r'href="/#', f'href="{up}#', s)
+    s = re.sub(r'href="/(?=[a-z])', f'href="{LIVE}/', s)
+    s = s.replace('href="/"', f'href="{up}"')
+    return s
+
+
+def wrap_preview(s, up, live):
+    s = sub(s, "</head>", PREVIEW_HEAD + "</head>")
+    s = sub(s, "</body>", PREVIEW_BAR.replace("{up}", up).replace("{live}", live) + "</body>")
+    return s
+
+
+FORMATS_TEASER = """ <div class="wrap"> <p class="kicker" data-reveal><span class="kicker__rule"></span><span>Je mensen meenemen? Keynotes · Workshops · Training · Coaching</span></p> <div class="lede"> <h2 data-reveal>Leren denken en beslissen met AI.</h2> <p data-reveal>Onze keynotes, workshops, trainingen en coaching helpen leiders en teams anders kijken, kritisch denken, betere AI-keuzes maken en nieuw gedrag in het dagelijkse werk volhouden.</p> <p data-reveal>""" + '<span class="nieuw">Van een keynote van een uur tot een procesworkshop met je team of een coachingtraject voor leidinggevenden: elk format heeft een vaste duur, een duidelijke doelgroep en een concreet resultaat.</span>' + """</p> </div> <p class="band__actie" data-reveal><a class="btn btn--primary" href="workshops/"><span class="nieuw">Bekijk het aanbod</span></a> <a class="btn btn--ghost" href="#boek" data-book data-onderwerp="Keynotes - Training - Coaching" style="color:inherit;border-color:currentColor">Boek een keynote, workshop of coaching</a></p> </div> """
+
+# Concreet aanbod. Duur en groepsgrootte zijn een voorstel; prijzen liggen nog niet vast.
+AANBOD = [
+    ("Workshops", "band--light", [
+        ("WORKSHOP", "Procesdoorlichting in een halve dag", None,
+         "Wanneer je vermoedt dat een proces omwegen bevat, maar niemand het geheel overziet.",
+         "Met de mensen die het werk doen tekenen we één proces uit zoals het écht loopt. We zoeken de stappen die alleen bestaan omwille van een beperking die er niet meer is.",
+         [("Voor wie", "Een team van 6 tot 12 mensen rond één proces, met minstens één beslisser"), ("Duur", "Halve dag, bij jou ter plaatse"), ("Je gaat buiten met", "Een procesbeeld, de omwegen op een rij en de drie kansen die het eerst tellen")]),
+        ("WORKSHOP", "AI-strategie en roadmap voor de directie", None,
+         "Wanneer er overal AI-ideeën zijn, maar geen gedeelde koers.",
+         "Samen met je directieteam vertalen we je doelen en knelpunten naar een eerste AI-strategie en roadmap, met een expliciete niet-nu-lijst.",
+         [("Voor wie", "Directie- en managementteams"), ("Duur", "Eén dag, of twee halve dagen"), ("Je gaat buiten met", "Een eerste roadmap, gedragen door de directie, en de knopen die nog doorgehakt moeten worden")]),
+        ("WORKSHOP", "Verandering die mensen dragen", None,
+         "Wanneer werk verandert en mensen zich onzeker of bedreigd voelen.",
+         "Voor leidinggevenden die medewerkers door een transitie loodsen. We kijken naar de psychosociale kant: rol, status, zekerheid, en hoe je mensen betrekt in hun eigen verandering.",
+         [("Voor wie", "Leidinggevenden en HR, 6 tot 14 deelnemers"), ("Duur", "Halve dag"), ("Je gaat buiten met", "Een aanpak per team: wie betrek je wanneer, wat bespreek je, en hoe vang je onrust op")]),
+    ]),
+    ("Trainingen", "band--greige", [
+        ("BASIC TRAINING", "Crosswire Build Basic", "training.jpg",
+         "Wil je dat je mensen AI-uitkomsten beter kunnen beoordelen en corrigeren?",
+         "Je leert je vraag over vakgebieden heen stellen, hoe modellen werken en hoe je AI inzet als een goede collega: sparringpartner, tool, spiegel en tegenspreker.",
+         [("Voor wie", "Medewerkers die AI dagelijks (willen) gebruiken"), ("Duur", "Eén dag"), ("Groep", "Tot 12 deelnemers"), ("Je gaat buiten met", "Eigen werkvragen die je met AI beter oplost, en het oog om fouten te zien")]),
+        ("ADVANCED TRAINING", "Crosswire Build Advanced", None,
+         "Voor wie de basis beheerst en AI in eigen werkprocessen wil inbouwen.",
+         "We werken op processen uit je eigen organisatie: waar AI een stap overneemt, waar een mens moet beslissen, en hoe je het resultaat controleert.",
+         [("Voor wie", "Sleutelgebruikers en procesverantwoordelijken"), ("Duur", "Eén dag, ongeveer vier weken na Basic"), ("Groep", "Tot 10 deelnemers"), ("Je gaat buiten met", "Een uitgewerkte toepassing op één eigen proces")]),
+    ]),
+    ("Keynotes en coaching", "band--light", [
+        ("KEYNOTE", "Het brein op AI", "keynotes.jpg",
+         "Wanneer een directieteam of organisatie één gedeelde taal voor AI-keuzes nodig heeft.",
+         "De zaal gaat buiten met zicht op wat mensen tegenhoudt, maar ook op wat mogelijk wordt door de samenwerking tussen mens en AI.",
+         [("Voor wie", "Directieteams, personeelsdagen, ondernemersclubs, sectorevents"), ("Duur", "45 tot 60 minuten, met vragen"), ("Groep", "Geen limiet"), ("Je gaat buiten met", "Een gedeelde taal voor AI-keuzes en drie vragen om in je eigen organisatie te stellen")]),
+        ("LEIDERSCHAP COACHING & MENTORING", "Leidinggeven wanneer AI meewerkt", "coaching.jpg",
+         "Wanneer AI niet alleen nieuwe keuzes vraagt, maar ook iets verandert aan je rol als leider.",
+         "Je krijgt een klankbord voor moeilijke keuzes in een onvoorspelbare wereld vol weerstand, eigenaarschap en de impact van AI op mensen en werk.",
+         [("Voor wie", "CEO's, directieleden en leidinggevenden, individueel of als team"), ("Duur", "Traject van vijf sessies van 90 minuten, gespreid over drie maanden"), ("Je gaat buiten met", "Meer rust en richting in je eigen keuzes, en een aanpak voor je team")]),
+    ]),
+]
+
+
+def slug(g):
+    return g.lower().replace(" ", "-")
+
+
+def aanbod_html():
+    out = ['<section class="band band--greige" style="padding-top:150px;padding-bottom:40px"><div class="wrap">'
+           '<p class="kicker"><span class="kicker__rule"></span><span>Keynotes · Workshops · Training · Coaching</span></p>'
+           '<div class="lede lede--breed"><h1 style="font-size:var(--kop);line-height:1.04;letter-spacing:-.02em">Leren denken en beslissen met AI.</h1>'
+           '<p>Onze keynotes, workshops, trainingen en coaching helpen leiders en teams anders kijken, kritisch denken, betere AI-keuzes maken en nieuw gedrag in het dagelijkse werk volhouden. '
+           + N("Elk format heeft een vaste duur, een duidelijke doelgroep en een concreet resultaat. Alles kan in-company, in het Nederlands of het Engels.") + '</p></div>'
+           '<p class="aanbod-nav">' + " · ".join(f'<a href="#{slug(g)}">{g}</a>' for g, _, _ in AANBOD) + '</p></div></section>']
+    for groep, band, items in AANBOD:
+        out.append(f'<section class="band {band}" id="{slug(groep)}"><div class="wrap">'
+                   f'<p class="kicker"><span class="kicker__rule"></span><span>{groep}</span></p><div class="formats aanbod">')
+        for label, titel, beeld, vraag, tekst, feiten in items:
+            nieuw = beeld is None
+            img = (f'<span class="beeldkader"><img class="kaartbeeld" src="../assets/formats/{beeld}" alt="" width="1000" height="558" loading="lazy"></span>' if beeld else "")
+            dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in feiten)
+            body = (f'<span class="card__label">{label}</span><h3>{titel}</h3><p class="werk__vraag">{vraag}</p><p>{tekst}</p>'
+                    f'<dl class="feiten">{dl}<dt>Prijs</dt><dd>Vaste prijs, op aanvraag</dd></dl>')
+            body = N(body) if nieuw else body.replace('<dl class="feiten">', '<dl class="feiten nieuw">')
+            out.append(f'<article class="card card--format">{img}{body}'
+                       f'<p class="aanbod-cta"><a class="btn btn--primary btn--sm" href="../?onderwerp=Keynotes%20-%20Training%20-%20Coaching#boek">Vraag dit format aan</a></p></article>')
+        out.append("</div></div></section>")
+    out.append('<section class="band band--light"><div class="wrap"><div class="lede lede--breed">'
+               '<h2>Iets op maat?</h2><p>' + N("Elk format kan aangepast worden aan je sector, je team of je vraag. Vertel ons in een gratis gesprek van 30 minuten wat je wil bereiken, dan stellen we samen het juiste format voor.") + '</p></div>'
+               '<p class="band__actie"><a class="btn btn--primary" href="../?onderwerp=Keynotes%20-%20Training%20-%20Coaching#boek">Boek een keynote, workshop of coaching</a></p></div></section>')
+    return "".join(out)
+
+
+AANBOD_CSS = """<style>
+.aanbod{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;align-items:stretch}
+.aanbod .card--format{display:flex;flex-direction:column}
+.aanbod-nav{margin-top:28px;font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
+.aanbod-nav a{color:#CC0000;text-decoration:none}
+.feiten{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:18px 0 0;padding-top:16px;border-top:1px solid #E4E2DF;font-size:14.5px;line-height:1.45}
+.feiten dt{font-weight:700;color:#1A1A1A}.feiten dd{margin:0;color:#3D3D3D}
+.aanbod-cta{margin-top:auto;padding-top:20px}
+.aanbod h3+p.werk__vraag{margin-top:8px}
+</style>"""
+
+
+def workshops():
+    s = fetch("/")
+    s = strip_tracking(s)
+    s = re.sub(r"<title>[^<]*</title>", "<title>Keynotes, workshops, training en coaching · Brainwolves (preview)</title>", s)
+    a, b = s.index("<main"), s.index("</main>") + len("</main>")
+    s = s[:a] + '<main id="hoofdinhoud" tabindex="-1">' + aanbod_html() + "</main>" + s[b:]
+    s = s.replace('href="#formats"', 'href="./"')
+    s = re.sub(r'href="#(?!top|hoofdinhoud)', 'href="../#', s)
+    s = s.replace('href="#top"', 'href="../"')
+    s = sub(s, "</head>", AANBOD_CSS + "</head>")
+    s = relink(s, "../")
+    s = wrap_preview(s, "../", LIVE + "/#formats")
+    (ROOT / "workshops").mkdir(exist_ok=True)
+    (ROOT / "workshops" / "index.html").write_text(s, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- homepage
+def home():
+    s = fetch("/")
+    s = strip_tracking(s)
+    s = re.sub(r"<title>[^<]*</title>",
+               "<title>Brainwolves | Technologie-agnostische AI-beslispartner (preview)</title>", s)
+
+    # Hero
+    s = sub(s, "<span>Onafhankelijke AI-beslispartner voor directies en ondernemers</span>",
+            "<span>" + N("Technologie-agnostische") + " AI-beslispartner voor directies en ondernemers</span>")
+    s = re.sub(r'(<h1 class="hero__title hero__breed" data-reveal>).*?</h1>',
+               r'\1' + N('Bouw niet te snel wat je eerst moet herdenken<span class="hero__punt">.</span>') + "</h1>",
+               s, count=1, flags=re.S)
+    s = sub(s, "<strong>Overal zijn AI-idee&euml;n, maar er is ook twijfel, frustratie en weinig duidelijkheid.</strong>",
+            "<strong>" + N("AI maakt bouwen snel en goedkoop.") + " Toch is er twijfel, frustratie en weinig duidelijkheid. "
+            + N("Vaak wordt dezelfde oplossing opnieuw gebouwd, met een ander sausje.") + "</strong>")
+    s = sub(s, "We spreken met jou, je mensen en je klanten.",
+            N("We lichten je bedrijf en je processen door,") + " met jou, je mensen en je klanten.")
+    s = sub(s, '<p class="hero__ctanote" data-reveal>Ook als je nog twijfelt of AI het antwoord is.</p>',
+            '<p class="hero__ctanote" data-reveal>' + N("30 minuten, gratis.") + " Ook als je nog twijfelt of AI het antwoord is.</p>")
+
+    # Waarom nu
+    s = sub(s, "Overal wordt nu over AI beslist. Als je wil bouwen, voorkom dan de verkeerde beslissing, zodat je niet moet herbouwen en je mensen onderweg niet verliest. Alles begint bij samen strategisch kiezen.",
+            "Overal wordt nu over AI beslist. "
+            + N("Maar veel processen zijn historisch gegroeid, rond beperkingen van software en tools die vandaag niet meer bestaan. Wie daar AI bovenop zet, automatiseert een omweg. Daarom leggen we de nadruk op de fase vóór het bouwen: bedrijven en processen doorlichten, knopen doorhakken, workflows en rollen veranderen. De bouw wordt een fractie van de kost, het denkwerk het belangrijkste deel.")
+            + " Zo voorkom je de verkeerde beslissing, moet je niet herbouwen en verlies je je mensen onderweg niet. Alles begint bij samen strategisch kiezen.")
+
+    # Decision Framework
+    s = sub(s, "Een gedrags- en neurowetenschappelijk onderbouwd proces</p>",
+            "Een gedrags- en neurowetenschappelijk onderbouwd proces" + N(", dat vertrekt bij je bedrijf en je processen, niet bij de technologie") + "</p>")
+    s = sub(s, "Krijg je beslissing over AI scherp met een The Decision Sprint.",
+            "Krijg je beslissing over AI scherp met " + N("The Decision Sprint") + ".")
+    s = sub(s, "Van deep-dive onderzoek over Outside In en Inside Out gesprekken tot doorlichting van processen die je zelf kiest.",
+            N("Een grondige business- en procesanalyse: gesprekken met directie, medewerkers en klanten, en een doorlichting van hoe het werk écht loopt en welke stappen nog bestaan omwille van beperkingen die er niet meer zijn."))
+    s = sub(s, "Het resultaat is een onderbouwde richting en een besluit dat je in je directie kan verdedigen.",
+            "Het resultaat is een onderbouwde richting, " + N("een AI-strategie en roadmap") + " en een besluit dat je in je directie kan verdedigen.")
+    s = sub(s, "<p class=\"stap__tekst\">Het resultaat? Rendement en een sterkere organisatie die klaar is voor de volgende stap.</p>",
+            "<p class=\"stap__tekst\">" + N("We begeleiden je medewerkers ook op psychosociaal vlak in hun transitie: hoe ze mee betrokken worden, wat er verandert aan hun rol en hoe ze zich er zeker in voelen.") + "</p>"
+            " <p class=\"stap__tekst\">Het resultaat? Rendement en een sterkere organisatie die klaar is voor de volgende stap.</p>")
+    s = sub(s, '<p class="band__outro" data-reveal>Na elke fase valt dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p>',
+            '<p class="band__outro" data-reveal>Na elke fase valt dezelfde vraag: bouwen, aanpassen, uitstellen of stoppen.</p>'
+            ' <p class="band__outro" data-reveal>' + N("We zijn niet getrouwd met technologie: soms bouwen we zelf, soms een partner, soms niemand. Wat we aanraden, volgt uit de analyse. En we bouwen mee aan je AI-strategie en roadmap, en houden die samen levend in een landschap dat snel verandert.") + "</p>")
+
+    # Workshops en Trainingen: korte band, volledig aanbod op een subpagina
+    s = re.sub(r'(?s)(<section class="band band--light" id="formats">).*?</section>',
+               r'\1' + FORMATS_TEASER + '</section>', s, count=1)
+    s = s.replace('href="#formats"', 'href="workshops/"')
+
+    # Contact
+    s = sub(s, '<h2 class="contact__title" data-reveal>Welke beslissing wil je scherp krijgen?</h2>',
+            '<h2 class="contact__title" data-reveal>Welke beslissing wil je scherp krijgen?</h2>'
+            ' <p class="hero__ctanote" data-reveal style="margin:-8px 0 28px">' + N("Plan een gratis verhelderingsgesprek van 30 minuten. Je krijgt onze eerlijke eerste lezing, ook als je ons niet nodig hebt.") + "</p>")
+
+    # Footer
+    s = sub(s, "© 2026 Brainwolves · Onafhankelijke AI-beslispartner",
+            "© 2026 Brainwolves · " + N("Technologie-agnostische") + " AI-beslispartner")
+
+    s = relink(s, "")
+    s = wrap_preview(s, "", LIVE + "/")
+    (ROOT / "index.html").write_text(s, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- FAQ
+def faq():
+    s = fetch("/faq/")
+    s = strip_tracking(s)
+    s = re.sub(r"<title>[^<]*</title>", "<title>FAQ · Brainwolves (preview)</title>", s)
+
+    s = sub(s, "<p>Op het moment dat een AI-idee geld, tijd of vertrouwen gaat kosten en jij moet beslissen.",
+            "<p>Op het moment dat een AI-idee geld, tijd of vertrouwen gaat kosten en jij moet beslissen" + N(", of wanneer je voelt dat er iets moet veranderen in hoe je werkt") + ".")
+    s = re.sub(r"<p>Achter elke uitspraak zit vandaag een concrete toepassing:.*?</p>",
+               "<p>" + N("Achter elke uitspraak zit vaak een proces dat ooit logisch was en vandaag een omweg geworden is. Die zoeken we eerst. Pas daarna kijken we welke technologie, als die nodig is, het werk beter maakt.") + "</p>",
+               s, count=1, flags=re.S)
+    s = sub(s, "<p>De prototypes maken we zelf. De bouw daarna gebeurt door gespecialiseerde partijen, onder onze begeleiding. En jij beslist na elke stap: bouwen, aanpassen, uitstellen of stoppen.</p>",
+            "<p>De prototypes maken we zelf. " + N("De bouw daarna doen we zelf als de situatie het toelaat, of met gespecialiseerde partners, onder onze begeleiding.") + " En jij beslist na elke stap: bouwen, aanpassen, uitstellen of stoppen.</p>")
+    s = sub(s, 'Met een kosteloos verhelderingsgesprek, en als daar een opdracht uit volgt met de <a href="/#methode">The Decision Sprint</a>.',
+            'Met een kosteloos verhelderingsgesprek, en als daar een opdracht uit volgt met <a href="/#methode">The Decision Sprint</a>.')
+    s = sub(s, "We spreken je mensen en klanten en brengen in kaart welk probleem ze willen oplossen,",
+            "We spreken je mensen en klanten, " + N("lichten je processen door") + " en brengen in kaart welk probleem ze willen oplossen,")
+    s = sub(s, "<p>Je krijgt een korte, onderbouwde prioriteitenkaart: wat eerst moet, wat kan wachten en wat je voorlopig beter niet bouwt.</p>",
+            "<p>Je krijgt een korte, onderbouwde prioriteitenkaart: wat eerst moet, wat kan wachten en wat je voorlopig beter niet bouwt. "
+            + N("Daaruit groeit je AI-strategie en roadmap, die we desgewenst samen levend houden.") + "</p>")
+    s = sub(s, "Dat kan de The Decision Sprint zijn, de Proof of de Engine.",
+            "Dat kan The Decision Sprint zijn, de Proof of de Engine.")
+    s = sub(s, "<p>Het verhelderingsgesprek is kosteloos. Vanaf de The Decision Sprint werken we tegen vaste prijs.</p>",
+            "<p>Het verhelderingsgesprek " + N("duurt 30 minuten en") + " is kosteloos. Vanaf The Decision Sprint werken we tegen vaste prijs.</p>")
+    s = sub(s, '<p>Allebei, met een duidelijke grens. In de <a href="/#methode">The Decision Proof</a> ontwerpen we de oplossing en de workflow en maken we zelf het kleinste werkende prototype.</p>',
+            '<p>Allebei. In <a href="/#methode">The Decision Proof</a> ontwerpen we de oplossing en de workflow en maken we zelf het kleinste werkende prototype.</p>')
+    s = sub(s, "<p>De bouw daarna doen we niet zelf: we schrijven het bestek, kiezen of begeleiden de juiste bouwer en bewaken kwaliteit, veiligheid en aansluiting op het werk.</p>",
+            "<p>" + N("De bouw daarna doen we zelf als de situatie het toelaat, of we schrijven het bestek en kiezen of begeleiden de juiste bouwer. We zeggen vooraf wie bouwt en waarom, en we zijn niet gebonden aan één technologie.") + " We bewaken kwaliteit, veiligheid en aansluiting op het werk.</p>")
+    s = sub(s, "<p>Daar is de The Decision Proof voor.", "<p>Daar is The Decision Proof voor.")
+    s = sub(s, '<details class="faq__item"> <summary class="faq__q">Wie blijft verantwoordelijk wanneer AI meebeslist?</summary>',
+            '<details class="faq__item"> <summary class="faq__q">' + N("Hoe nemen jullie de medewerkers mee?") + '</summary> <div class="faq__a"> <p>'
+            + N("Vanaf de eerste dag. Medewerkers praten mee in de doorlichting, want zij kennen de omwegen het best. We kijken ook op psychosociaal niveau naar de verandering: onzekerheid over rol, status of baan maken we bespreekbaar, elke rol krijgt een duidelijke plek in het nieuwe werk, en we begeleiden mensen en leidinggevenden tot de nieuwe werkwijze went.")
+            + '</p> </div> </details> <details class="faq__item"> <summary class="faq__q">Wie blijft verantwoordelijk wanneer AI meebeslist?</summary>')
+    if "toepassing-" in s:
+        sys.exit("FAQ bevat nog links naar toepassingen")
+
+    s = relink(s, "../")
+    s = wrap_preview(s, "../", LIVE + "/faq/")
+    (ROOT / "faq").mkdir(exist_ok=True)
+    (ROOT / "faq" / "index.html").write_text(s, encoding="utf-8")
+
+
+def css():
+    for p in (ROOT / "_astro").glob("*.css"):
+        t = p.read_text(encoding="utf-8")
+        p.write_text(t.replace("url(/assets/", "url(../assets/"), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    home(); faq(); workshops(); css()
+    print("Preview gebouwd: index.html, faq/, workshops/")
