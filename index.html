@@ -8,13 +8,13 @@
 <meta name="description" content="Beslis- en oplossingspartner voor ondernemers en directies. We analyseren je bedrijf, beslissen samen en bouwen de oplossing op maat.">
 <meta property="og:title" content="Brainwolves | Stop met bouwen, analyseer eerst">
 <meta property="og:description" content="Beslis- en oplossingspartner voor ondernemers en directies. We analyseren je bedrijf, beslissen samen en bouwen de oplossing op maat.">
-<meta name="theme-color" content="#E7E3DD">
+<meta name="theme-color" content="#0A0410">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/bw.css">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#inhoud">Naar de inhoud</a>
@@ -25,69 +25,80 @@
 </header>
 <main id="inhoud">
 <section class="hero" data-hero>
-<h1><span>Stop met bouwen.</span><span>Analyseer eerst.</span></h1>
-<canvas class="hero__doek" role="img" aria-label="Een verwarde knoop die stap voor stap een helder plan wordt"></canvas>
-<div class="hero__onder"><div><div class="stand"><button type="button" data-stand aria-pressed="true">Zo groeide het</button><button type="button" data-stand aria-pressed="false">Eerst doorgronden</button><button type="button" data-stand aria-pressed="false">Dan beslissen</button><button type="button" data-stand aria-pressed="false">Dan pas bouwen</button></div><div class="wissel stand__uitleg"><p data-uitleg class=is-aan>Elk proces begon ooit logisch. Daarna kwam er een pakket bij, een Excel, een uitzondering. Vandaag overziet niemand nog het geheel.</p><p data-uitleg>We volgen het werk zoals het echt loopt, met de mensen die het doen. Zo wordt elke lus zichtbaar.</p><p data-uitleg>Welke lus heeft nog een reden, en welke niet? Samen hakken we de knopen door. De rest valt weg.</p><p data-uitleg>Tuinhuis, villa of toren: als het plan klopt, zetten we het neer. Op maat, en van jou.</p></div></div>
-<div><p class="groot">AI maakt bouwen makkelijk, en dus bouwen veel bedrijven gewoon hun omwegen na. Wij analyseren eerst, beslissen samen met jou en leveren dan de oplossing die past.</p>
-<p class="hero__cta"><a class="knop" href="#contact">Plan een gesprek</a><small>30 minuten, gratis</small></p></div></div>
+<canvas class="hero__net" data-netwerk aria-hidden="true"></canvas>
+<canvas class="hero__doek" role="img" aria-label="Een rode draad die in de knoop zit"></canvas>
+<div class="hero__rooster"><div class="hero__tekst">
+<p class="label">Beslis- en oplossingspartner voor directies en ondernemers</p>
+<h1><span>Stop met bouwen. </span><span>Analyseer eerst.</span></h1>
+<p class="groot">AI maakt bouwen makkelijker, en dan bouw je al snel je omwegen gewoon na. Wij houden een andere volgorde aan: <b>eerst doorgronden, dan beslissen, dan pas bouwen.</b></p>
+<p class="hero__cta"><a class="knop" href="#contact">Plan een gesprek</a><small>30 minuten, gratis</small></p></div>
+<div class="hero__plek" aria-hidden="true"></div></div>
 </section>
 
 <section class="vak" id="herken">
-<div class="kop"><h2>Herken je dit?</h2><p class="groot">De meeste problemen zitten niet in de software, maar in de omweg errond. Klik op een lus en trek ze recht.</p></div>
-<div class="omwegen" data-omwegen><canvas class="breed" aria-hidden="true"></canvas><ol><li><button type="button" aria-pressed="false"><b>Een Excel tussen twee systemen</b><i>Iedereen gebruikt hem. Niemand weet nog waarom.</i></button></li><li><button type="button" aria-pressed="false"><b>«Zo doen we het altijd»</b><i>Ook al is de reden jaren geleden verdwenen.</i></button></li><li><button type="button" aria-pressed="false"><b>Dubbel werk</b><i>Dezelfde gegevens, twee of drie keer ingetikt.</i></button></li><li><button type="button" aria-pressed="false"><b>Kennis in hoofden</b><i>Eén collega met vakantie, en het werk ligt stil.</i></button></li><li><button type="button" aria-pressed="false"><b>Een pilot zonder vervolg</b><i>Er draait iets met AI. Wat het opbrengt, weet niemand.</i></button></li><li><button type="button" aria-pressed="false"><b>Een offerte die je niet kan beoordelen</b><i>Lost ze wel het juiste probleem op?</i></button></li></ol></div>
-<p class="groot omwegen__voet">In het echt vraagt dat meer dan een klik. Daarom beginnen we met begrijpen.</p>
+<div class="kop"><h2>Herken je dit?</h2><p class="groot">Niemand heeft die omwegen ooit gepland. Er kwam een pakket bij, een Excel, een uitzondering. Na een tijd overziet niemand nog het geheel. Trek gerust een lus recht.</p></div>
+<div class="doek in-r uit-l smal-in-l omwegen" data-omwegen><canvas aria-hidden="true"></canvas><ol><li><button type="button" aria-pressed="false"><b>Een Excel tussen twee systemen</b><i>Iedereen gebruikt hem. Niemand weet nog waarom.</i></button></li><li><button type="button" aria-pressed="false"><b>«Zo doen we het altijd»</b><i>Ook al is de reden jaren geleden verdwenen.</i></button></li><li><button type="button" aria-pressed="false"><b>Dubbel werk</b><i>Dezelfde gegevens, twee of drie keer ingetikt.</i></button></li><li><button type="button" aria-pressed="false"><b>Kennis in hoofden</b><i>Eén collega met vakantie, en het werk ligt stil.</i></button></li><li><button type="button" aria-pressed="false"><b>Een pilot zonder vervolg</b><i>Er draait iets met AI. Wat het opbrengt, weet niemand.</i></button></li><li><button type="button" aria-pressed="false"><b>Een offerte die je niet kan beoordelen</b><i>Lost ze wel het juiste probleem op?</i></button></li></ol></div>
+<p class="brug">In het echt vraagt dat meer dan een klik. En zet je er AI bovenop, dan riskeer je dat je de omweg automatiseert.</p>
 </section>
 
-<section class="vak op-rood pakket" data-pakket data-namen="Bestelling|Planning|Productie|Levering|Factuur">
-<div class="kop"><h2>Vroeger volgde je bedrijf de software. Nu kan het omgekeerd.</h2></div>
-<canvas class="breed" role="img" aria-label="Links een pakket met veel lege vakken waar het werk omheen moet, daarna enkel de stappen die je nodig hebt"></canvas>
-<div class="pakket__voet"><div class="schakel"><button type="button" data-kant aria-pressed="true">Standaardpakket</button><button type="button" data-kant aria-pressed="false">Op maat</button></div>
-<div><div class="wissel groot"><p data-kanttekst class="is-aan">Je werk zoekt zijn weg door vakken die voor iedereen gemaakt zijn. De meeste blijven leeg.</p><p data-kanttekst>Een eigen ERP, CRM of planning, met enkel de stappen die je nodig hebt, in de volgorde van je werk.</p></div>
-<p style="margin-top:20px"><a class="verder" href="op-maat/">Bekijk wat we op maat bouwen</a></p></div></div>
-</section>
-
-<section class="vak" id="aanpak" data-spiraal>
-<div class="kop"><h2>We werken van buiten naar binnen.</h2><p class="groot">We vertrekken bij je mensen en hun werk. Een standaardpakket vertrekt van het systeem, en duwt jou erin.</p></div>
-<div class="spiraal"><canvas data-buiten="Je mensen" data-kern="Werk dat|vanzelf loopt" role="img" aria-label="Een spiraal in zes stappen, van je mensen naar werk dat vanzelf loopt"></canvas>
-<div><ol class="stappen"><li><button type="button" data-stap aria-expanded="false"><span>1</span>Analyse</button><div class="uit"><p>Wat doet je bedrijf echt? We volgen het werk, vragen waarom, en brengen ook de uitzonderingen in kaart.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>2</span>Keuzes</button><div class="uit"><p>Wat mag weg, wat blijft, wat kan anders? Je ziet de opties naast elkaar, in schema's.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>3</span>Prioriteiten</button><div class="uit"><p>Wat eerst, wat later, wat niet nu. Dat wordt je AI-strategie en roadmap.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>4</span>Beslissen</button><div class="uit"><p>Bouwen, aanpassen, uitstellen of stoppen. Wij adviseren, jij hakt de knoop door.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>5</span>Workflows en oplossing</button><div class="uit"><p>Eerst het nieuwe werk en de rollen, dan de software die erbij past. Die bouwen we zelf.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>6</span>Adoptie</button><div class="uit"><p>Klaar is het als niemand nog over de technologie nadenkt.</p></div></li></ol><p style="margin-top:26px"><a class="verder" href="aanpak/">Bekijk elke stap in detail</a></p></div></div>
-</section>
-
-<section class="vak vak--greige">
-<div class="kop"><h2>Het denkwerk is nu het grootste werk.</h2><p class="groot">Bouwen gaat vooruit. Weten wat je moet bouwen niet. Daar gaat onze tijd dus naartoe.</p></div>
+<section class="vak vak--greige vak--baan" id="waarom">
+<div class="kop"><div><p class="label">Waarom nu?</p><h2>Het denkwerk is nu het grootste werk.</h2></div><p class="groot">Software bouwen was lang traag, en voor een grondige analyse vooraf bleef er vaak geen tijd of budget over. Nu bouwen vlotter gaat, telt vooral dat je goed uitzoekt wat je bouwt.</p></div>
 <div class="balken" data-balken><div><span>Vroeger</span><div class="balken__rij" style="--deel:24%"><span>Denken</span><span>Bouwen</span></div></div>
 <div class="vandaag"><span>Vandaag</span><div class="balken__rij" style="--deel:70%"><span>Analyseren, kiezen, beslissen</span><span>Bouwen</span></div></div></div>
 <p class="balken__noot">Illustratie, geen meting.</p>
 </section>
 
-<section class="vak">
-<div class="kop"><h2>We verkopen geen software. We leveren oplossingen.</h2></div>
-<dl class="feiten"><div><dt>Van jou</dt><dd>Het intellectueel eigendom gaat naar jou. Je mag er zelf op verder bouwen.</dd></div>
-<div><dt>Zonder licentie</dt><dd>Je huurt niets van ons en betaalt niet voor knoppen die je nooit gebruikt.</dd></div>
-<div><dt>Veilig gehouden</dt><dd>Beveiligingspatches leveren wij, ook na de oplevering.</dd></div></dl>
-<div class="wegen" style="margin-top:clamp(40px,6vw,84px)">
-<a href="mensen/"><b>Je mensen meekrijgen</b><span>De beste technologie valt niet op. Hoe we een nieuwe manier van werken gewoon laten worden.</span></a>
-<a href="workshops/"><b>Zelf leren denken met AI</b><span>Workshops, trainingen, keynotes en coaching, van een uur tot drie maanden.</span></a>
-<a href="architectuur/"><b>Voor je CTO</b><span>Hoe we bouwen, waar het draait en wie waarvoor instaat.</span></a></div>
+<section class="vak op-nacht gloed-paars" id="aanpak" data-spiraal>
+<svg class="spoor" viewBox="0 0 1000 190" aria-hidden="true"><defs><path id="poot" d="M0-.1a5.2 6.6 0 1 0 .01 0zM-5.3-4.5a2.1 2.9 0 1 0 .01 0zM-1.9-8.5a2.1 2.9 0 1 0 .01 0zM1.9-8.5a2.1 2.9 0 1 0 .01 0zM5.3-4.5a2.1 2.9 0 1 0 .01 0z"/></defs><use href="#poot" transform="translate(34 160) rotate(78) scale(2.3)"/><use href="#poot" transform="translate(136 122) rotate(83) scale(2.25)"/><use href="#poot" transform="translate(234 156) rotate(76) scale(2.2)"/><use href="#poot" transform="translate(332 112) rotate(82) scale(2.15)"/><use href="#poot" transform="translate(428 140) rotate(74) scale(2.1)"/><use href="#poot" transform="translate(520 92) rotate(80) scale(2.05)"/><use href="#poot" transform="translate(612 116) rotate(72) scale(2)"/><use href="#poot" transform="translate(700 66) rotate(78) scale(1.95)"/><use href="#poot" transform="translate(790 86) rotate(70) scale(1.9)"/><use href="#poot" transform="translate(876 34) rotate(76) scale(1.85)"/><use href="#poot" transform="translate(962 50) rotate(68) scale(1.8)"/></svg>
+<div class="kop"><div><p class="label">Onze werkwijze</p><h2>We werken van buiten naar binnen.</h2></div><p class="groot">We beginnen bij je mensen en hun werk. Na elke stap beslis jij of we verdergaan.</p></div>
+<div class="doek in-l uit-l spiraal"><canvas data-buiten="Je mensen" data-kern="Werk dat|vanzelf|loopt" role="img" aria-label="Een draad die in zes stappen naar binnen draait, van je mensen naar werk dat vanzelf loopt"></canvas>
+<div class="spiraal__rooster"><div class="spiraal__plek" aria-hidden="true"></div>
+<div><ol class="stappen"><li><button type="button" data-stap aria-expanded="false"><span>1</span>Analyse</button><div class="uit"><p>We volgen het werk zoals het echt loopt, ook de uitzonderingen.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>2</span>Keuzes</button><div class="uit"><p>Wat mag weg, wat blijft, wat kan anders?</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>3</span>Prioriteiten</button><div class="uit"><p>Wat eerst, wat later, wat niet nu. Dat wordt je AI-strategie en roadmap.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>4</span>Beslissen</button><div class="uit"><p>Bouwen, aanpassen, uitstellen of stoppen. Wij adviseren, jij hakt de knoop door.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>5</span>Workflows en oplossing</button><div class="uit"><p>Eerst het nieuwe werk: rollen, afdelingen en hoe er gewerkt wordt. Dan de software die erbij past.</p></div></li><li><button type="button" data-stap aria-expanded="false"><span>6</span>Adoptie</button><div class="uit"><p>We streven ernaar dat niemand nog over de technologie hoeft na te denken.</p></div></li></ol><p class="na"><a class="verder" href="aanpak/">Bekijk elke stap in detail</a></p></div></div></div>
 </section>
 
-<section class="vak vak--greige" id="roedel">
-<div class="kop"><h2>Met deze mensen zit je aan tafel.</h2><p class="groot">Strategie, analyse en software in één gesprek. Per opdracht stellen we de roedel samen.</p></div>
-<ul class="roedel"><li><img src="assets/team/peter-hoogland.jpg" alt="Peter Hoogland" width="900" height="600" loading="lazy"><h3>Peter Hoogland</h3><p>Oprichter, strateeg</p><a href="https://www.linkedin.com/in/peterhoogland1" target="_blank" rel="noopener" aria-label="Peter Hoogland, LinkedIn">LinkedIn</a></li><li><img src="assets/team/jan-wielemans-v5.jpg" alt="Jan Wielemans" width="900" height="600" loading="lazy"><h3>Jan Wielemans</h3><p>Oprichter, software-architect</p><a href="https://www.linkedin.com/in/janwielemans" target="_blank" rel="noopener" aria-label="Jan Wielemans, LinkedIn">LinkedIn</a></li><li><img src="assets/team/kristof-drossaert-v4.jpg" alt="Kristof Drossaert" width="900" height="600" loading="lazy"><h3>Kristof Drossaert</h3><p>Business- en procesanalist</p><a href="https://www.linkedin.com/in/drostof" target="_blank" rel="noopener" aria-label="Kristof Drossaert, LinkedIn">LinkedIn</a></li></ul>
+<section class="vak op-wijn" id="bouwen" data-pakket data-namen="Bestelling|Planning|Productie|Levering|Factuur">
+<div class="kop"><h2>Vroeger volgde je bedrijf de software. Nu kan het omgekeerd.</h2><p class="groot">Klopt het plan, dan gaan we bouwen: een eigen ERP, CRM, planning of klantenportaal.</p></div>
+<div class="pakket__kop"><div class="schakel"><button type="button" data-kant aria-pressed="true">Standaardpakket</button><button type="button" data-kant aria-pressed="false">Op maat</button></div>
+<div class="wissel" aria-live="polite"><p data-kanttekst class="is-aan">Je werk zoekt zijn weg door vakken die voor iedereen gemaakt zijn. De meeste blijven leeg.</p><p data-kanttekst>Enkel de stappen die je nodig hebt, in de volgorde van je werk.</p></div></div>
+<div class="doek in-l uit-r pakket"><canvas role="img" aria-label="Eerst een pakket met veel lege vakken waar het werk omheen moet, daarna enkel de stappen die je nodig hebt"></canvas></div>
 </section>
 
-<section class="vak op-nacht contact" id="contact">
+<section class="vak op-wijn op-wijn--vervolg">
+<div class="kop"><h2>We verkopen geen software. We leveren oplossingen.</h2><p class="groot">Zie ons als de architect. Tuinhuis, villa of toren: we tekenen en bouwen op jouw maat.</p></div>
+<div class="doek in-r uit-l bouwplan"><canvas data-lijn="plan" data-kleur="ivoor" data-loopt role="img" aria-label="Een tuinhuis, een villa en een toren, getekend met één draad"></canvas></div>
+<div class="tweeluik"><p><b>Geen big bang.</b> De nieuwe laag komt naast je pakketten en neemt het stap voor stap over. Boekhouding, kassa, loon en HR blijven staan.</p>
+<p><b>Van jou.</b> Wat we voor jou maken, wordt van jou. Wat dat precies omvat, staat in het contract.</p></div>
+<p class="na paden"><a class="verder" href="op-maat/">Bekijk wat we op maat bouwen</a><a class="verder" href="architectuur/">Voor je CTO</a></p>
+</section>
+
+<section class="vak gloed-licht" id="mensen">
+<div class="kop"><h2>De beste technologie valt niet op.</h2><p class="groot">Een tool installeren gaat snel. Anders gaan werken vraagt tijd. Je mensen zitten dus vanaf de analyse mee aan tafel, en de oplossing werkt waar zij werken: op laptop, gsm of tablet, of via WhatsApp als dat beter past.</p></div>
+<div class="doek in-l uit-r uit-dun dunner"><canvas data-lijn="verdwijn" data-kleur="licht" data-loopt role="img" aria-label="Een dikke, verwarde draad die steeds dunner en rechter wordt"></canvas></div>
+<div class="tweeluik"><blockquote>«Wat doe ik nog, als AI een deel van mijn werk doet?»</blockquote>
+<div><p>Zulke vragen leggen we op tafel, ook als niemand ze hardop stelt.</p>
+<p class="na paden"><a class="verder" href="mensen/">Hoe we je mensen meenemen</a><a class="verder" href="workshops/">Workshops en trainingen</a></p></div></div>
+</section>
+
+<section class="vak vak--greige vak--baan vak--baan-r" id="roedel">
+<div class="kop"><div><p class="label">De roedel</p><h2>Met deze mensen zit je aan tafel.</h2></div><p class="groot">Strategie, analyse en software in één gesprek. Per opdracht stellen we de roedel samen.</p></div>
+<ul class="roedel"><li><div class="portret"><img src="assets/team/peter-hoogland.jpg" alt="Peter Hoogland" width="900" height="600" loading="lazy"></div><h3>Peter Hoogland</h3><p>Oprichter, strateeg</p><a href="https://www.linkedin.com/in/peterhoogland1" target="_blank" rel="noopener" aria-label="Peter Hoogland, LinkedIn">LinkedIn</a></li><li><div class="portret"><img src="assets/team/jan-wielemans-v5.jpg" alt="Jan Wielemans" width="900" height="600" loading="lazy"></div><h3>Jan Wielemans</h3><p>Oprichter, software-architect</p><a href="https://www.linkedin.com/in/janwielemans" target="_blank" rel="noopener" aria-label="Jan Wielemans, LinkedIn">LinkedIn</a></li><li><div class="portret"><img src="assets/team/kristof-drossaert-v4.jpg" alt="Kristof Drossaert" width="900" height="600" loading="lazy"></div><h3>Kristof Drossaert</h3><p>Business- en procesanalist</p><a href="https://www.linkedin.com/in/drostof" target="_blank" rel="noopener" aria-label="Kristof Drossaert, LinkedIn">LinkedIn</a></li></ul>
+</section>
+
+<section class="vak op-nacht gloed-rood contact" id="contact">
 <h2>Waar zit de knoop?</h2>
-<div class="contact__rooster"><div><p class="groot">Een gesprek van 30 minuten, gratis. Zonder demo en zonder offerte.</p>
-<ol><li>Jij vertelt waar het vastloopt.</li><li>Wij stellen de lastige vragen.</li><li>Je hoort waar wij zouden beginnen.</li></ol></div>
-<form class="form" novalidate>
-<div><label for="f-naam">Naam</label><input id="f-naam" name="naam" autocomplete="name" required></div>
+<div class="contact__rooster"><div><p class="groot">Een gesprek van 30 minuten, gratis. Zonder demo en zonder offerte. Misschien ben je daarna al een omweg kwijt.</p>
+<ol><li>Jij vertelt waar het vastloopt.</li><li>Wij stellen de lastige vragen.</li><li>Je hoort waar wij zouden beginnen.</li></ol>
+<p class="na">Liever mailen? <a class="verder" href="mailto:hello@brainwolves.be">hello@brainwolves.be</a></p></div>
+<form class="form" method="dialog">
+<p class="vol form__noot">Velden met * hebben we nodig om je te antwoorden.</p>
+<div><label for="f-naam">Naam *</label><input id="f-naam" name="naam" autocomplete="name" required></div>
 <div><label for="f-org">Organisatie</label><input id="f-org" name="organisatie" autocomplete="organization"></div>
-<div><label for="f-mail">E-mailadres</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+<div><label for="f-mail">E-mailadres *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
 <div><label for="f-onderwerp">Onderwerp</label><select id="f-onderwerp" name="onderwerp"><option value="gesprek">Een eerste gesprek</option><option value="maat">Een oplossing op maat</option><option value="workshop">Keynote, workshop, training of coaching</option><option value="anders">Iets anders</option></select></div>
 <div class="vol"><label for="f-bericht">Waar loopt het vast? Twee zinnen is genoeg.</label><textarea id="f-bericht" name="bericht" rows="4"></textarea></div>
-<div class="vol form__knop"><button class="knop" type="submit">Plan een gesprek</button><span class="formmsg" role="status" data-tekst="Dit is een preview: er is niets verzonden."></span></div></form></div>
+<div class="vol form__knop"><button class="knop" type="submit">Plan een gesprek</button></div><p class="vol formmsg" role="status" data-tekst="Dit is een preview: er is niets verzonden."></p></form></div>
 <div class="brief"><p><b>De Roedelbrief.</b> Eén mail per maand over gedrag, breinen en wat er met AI mogelijk wordt.</p>
-<form novalidate><label class="sr" for="n-mail">E-mailadres voor de Roedelbrief</label><input id="n-mail" name="email" type="email" autocomplete="email" placeholder="E-mailadres" required><button class="knop" type="submit">Schrijf me in</button><span class="formmsg" role="status" data-tekst="Dit is een preview: er is niets verzonden."></span></form></div>
+<form method="dialog"><label class="sr" for="n-mail">E-mailadres voor de Roedelbrief</label><input id="n-mail" name="email" type="email" autocomplete="email" placeholder="E-mailadres" required><button class="knop" type="submit">Schrijf me in</button><span class="formmsg" role="status" data-tekst="Dit is een preview: er is niets verzonden."></span></form></div>
 </section>
 </main>
 <footer class="voet"><div><span>© 2026 Brainwolves, beslis- en oplossingspartner</span><ul><li><a href="aanpak/">Aanpak</a></li><li><a href="op-maat/">Op maat</a></li><li><a href="mensen/">Mensen</a></li><li><a href="workshops/">Workshops</a></li><li><a href="architectuur/">Architectuur en beveiliging</a></li><li><a href="faq/">FAQ</a></li><li><a href="https://www.brainwolves.be/voorwaarden/">Voorwaarden</a></li></ul></div></footer>
