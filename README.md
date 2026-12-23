@@ -1,12 +1,25 @@
-# Brainwolves: voorstel tekstwijzigingen website (preview)
+# Brainwolves: preview van de nieuwe website
 
-Interne preview, niet geïndexeerd (meta robots noindex + Disallow in dids.be/robots.txt).
-Geen nieuw concept: de live pagina's van brainwolves.be met gerichte tekstwijzigingen, in het geel gemarkeerd.
+Preview, niet geïndexeerd (meta robots noindex + Disallow in dids.be/robots.txt).
+Geen tracking. Formulieren verzenden niets.
 
-- `/` homepage
-- `/workshops/` nieuwe subpagina met keynotes, workshops, training en coaching
-- `/faq/` FAQ
-- `/voorstel/` overzicht van de wijzigingen en de beslispunten
+| Pagina | Nederlands | Engels |
+| --- | --- | --- |
+| Home | `/` | `/en/` |
+| Aanpak | `/aanpak/` | `/en/approach/` |
+| Op maat | `/op-maat/` | `/en/tailor-made/` |
+| Mensen | `/mensen/` | `/en/people/` |
+| Workshops | `/workshops/` | `/en/workshops/` |
+| Architectuur en beveiliging | `/architectuur/` | `/en/architecture/` |
+| FAQ | `/faq/` | `/en/faq/` |
 
-Bouwen: `python3 -I tools/build.py` haalt de live pagina's op en past de wijzigingen toe.
-Tracking (GTM, Cookiebot, Matomo) wordt eruit gehaald; formulieren verzenden niets.
+`/voorstel/` is een kort overzicht voor het team, met de hand geschreven.
+
+## Aanpassen
+
+Teksten staan per taal naast elkaar in `tools/site.py`. Daarna:
+
+    python3 -I tools/site.py
+
+Dat schrijft alle pagina's opnieuw. Pas de `index.html`-bestanden dus niet rechtstreeks aan.
+Vormgeving staat in `assets/bw.css`, de bewegende lijn in `assets/bw.js`. Er zijn geen externe bibliotheken.
