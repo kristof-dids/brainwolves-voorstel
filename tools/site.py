@@ -4,6 +4,7 @@
 Gebruik:  python3 -I tools/site.py
 Alle tekst staat hieronder als t("Nederlands", "Engels"), zodat beide versies samen wijzigen.
 """
+import math
 import pathlib
 
 BASIS = pathlib.Path(__file__).resolve().parent.parent
@@ -45,7 +46,8 @@ def schil(p, titel, beschrijving, main):
     t = p.t
     menu = "".join(
         f'<a href="{p.naar(k)}"{" aria-current=page" if k == p.sleutel else ""}>{PAGINAS[k][2 if p.taal == "nl" else 3]}</a>'
-        for k in ("aanpak", "maat", "mensen", "workshops", "faq"))
+        for k in ("aanpak", "maat", "mensen", "workshops"))
+    menu += f'<a href="{p.naar("home", "#roedel")}">{t("De roedel", "The pack")}</a><a href="{p.naar("faq")}"{" aria-current=page" if p.sleutel == "faq" else ""}>FAQ</a>'
     ander = "en" if p.taal == "nl" else "nl"
     wissel = (f'<a class="balk__taal" href="{p.naar(p.sleutel, taal=ander)}" hreflang="{ander}" lang="{ander}">'
               + ("English" if ander == "en" else "Nederlands") + "</a>")
@@ -75,18 +77,28 @@ def schil(p, titel, beschrijving, main):
 <body>
 <a class="skip" href="#inhoud">{t('Naar de inhoud', 'Skip to content')}</a>
 <header class="balk">
-<a class="balk__merk" href="{p.naar('home')}"><svg viewBox="0 0 1000 1000" aria-hidden="true"><g transform="translate(0 29)"><path fill-rule="evenodd" d="{LOGO}"/></g></svg>Brainwolves</a>
+<a class="balk__merk" href="{p.naar('home')}"><svg viewBox="0 0 1000 1000" aria-hidden="true"><g id="wolf" transform="translate(0 29)"><path fill-rule="evenodd" d="{LOGO}"/></g></svg>Brainwolves</a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 <nav id="menu" aria-label="{t('Hoofdmenu', 'Main menu')}">{menu}{wissel}<a class="knop knop--klein" href="{p.naar('home', '#contact')}">{t('Plan een gesprek', 'Plan a call')}</a></nav>
 </header>
 <main id="inhoud">
 {main}
 </main>
-<footer class="voet"><div><span>© 2026 Brainwolves, {t('beslis- en oplossingspartner', 'decision and solution partner')}</span><ul>{voet}</ul></div></footer>
+<footer class="voet"><div><span>© 2026 Brainwolves, {t('beslis- en oplossingspartner', 'decision and solution partner')}</span><ul>{voet}</ul>{rustknop(p)}</div></footer>
 <script src="{p.up}assets/bw.js" defer></script>
 </body>
 </html>
 """
+
+
+# de wolf zit in het logo; elders enkel als stil watermerk in de achtergrond
+WATERMERK = '<svg class="watermerk" viewBox="0 0 1000 1000" aria-hidden="true"><use href="#wolf"/></svg>'
+
+
+def rustknop(p):
+    """Wie last heeft van beweging, zet ze hier stil (WCAG 2.2.2)."""
+    return (f'<button class="rustknop" type="button" aria-pressed="false" data-rust><i aria-hidden="true"></i>'
+            f'{p.t("Beweging stilzetten", "Pause motion")}</button>')
 
 
 def label(tekst):
@@ -98,12 +110,21 @@ def kop(h2, tekst="", boven=""):
     return f'<div class="kop">{titel}' + (f'<p class="groot">{tekst}</p>' if tekst else "") + "</div>"
 
 
-# de pootafdrukken uit de oorspronkelijke site, stil en zacht op de achtergrond
-_POOT = '<path id="poot" d="M0-.1a5.2 6.6 0 1 0 .01 0zM-5.3-4.5a2.1 2.9 0 1 0 .01 0zM-1.9-8.5a2.1 2.9 0 1 0 .01 0zM1.9-8.5a2.1 2.9 0 1 0 .01 0zM5.3-4.5a2.1 2.9 0 1 0 .01 0z"/>'
-SPOOR = ('<svg class="spoor" viewBox="0 0 1000 190" aria-hidden="true"><defs>' + _POOT + "</defs>"
-         + "".join(f'<use href="#poot" transform="translate({x} {y}) rotate({h}) scale({m})"/>' for x, y, h, m in (
-             (34, 160, 78, 2.3), (136, 122, 83, 2.25), (234, 156, 76, 2.2), (332, 112, 82, 2.15), (428, 140, 74, 2.1),
-             (520, 92, 80, 2.05), (612, 116, 72, 2), (700, 66, 78, 1.95), (790, 86, 70, 1.9), (876, 34, 76, 1.85), (962, 50, 68, 1.8))) + "</svg>")
+# de pootafdruk uit de oorspronkelijke site
+_POOT = ('<g id="poot"><ellipse cy="6.5" rx="5.2" ry="6.6"/><ellipse cx="-5.3" cy="-1.6" rx="2.1" ry="2.9"/><ellipse cx="-1.9" cy="-5.6" rx="2.1" ry="2.9"/>'
+         '<ellipse cx="1.9" cy="-5.6" rx="2.1" ry="2.9"/><ellipse cx="5.3" cy="-1.6" rx="2.1" ry="2.9"/></g>')
+
+
+def spoor(soort="", n=28):
+    """Een spoor van links naar rechts, linker- en rechterpoot om de beurt. Het licht loopt traag mee (zie bw.css)."""
+    lijn = [(12 + i * 1256 / (n - 1), 52 - 22 * math.sin(i / (n - 1) * math.pi * 2.2)) for i in range(n)]
+    uit = []
+    for i, (x, y) in enumerate(lijn):
+        (x0, y0), (x1, y1) = lijn[max(0, i - 1)], lijn[min(n - 1, i + 1)]
+        hoek = math.atan2(y1 - y0, x1 - x0) + math.pi / 2
+        kant = 9 if i % 2 else -9
+        uit.append(f'<use href="#poot" transform="translate({x + math.cos(hoek) * kant:.0f} {y + math.sin(hoek) * kant:.0f}) rotate({math.degrees(hoek):.0f}) scale(1.35)" style="--i:{i}"/>')
+    return f'<svg class="spoor{" spoor--" + soort if soort else ""}" viewBox="0 0 1280 104" preserveAspectRatio="xMinYMid slice" aria-hidden="true" data-spoor><defs>{_POOT}</defs>{"".join(uit)}</svg>'
 
 
 def slot(p, h2, onderwerp=""):
@@ -117,93 +138,66 @@ def slot(p, h2, onderwerp=""):
 # ---------------------------------------------------------------- home
 def home(p):
     t = p.t
-    omwegen = [
+    herken = [
         (t("Een Excel tussen twee systemen", "A spreadsheet between two systems"), t("Iedereen gebruikt hem. Niemand weet nog waarom.", "Everyone uses it. Nobody remembers why.")),
-        (t("«Zo doen we het altijd»", "“We've always done it this way”"), t("Ook al is de reden jaren geleden verdwenen.", "Even though the reason disappeared years ago.")),
         (t("Dubbel werk", "Double entry"), t("Dezelfde gegevens, twee of drie keer ingetikt.", "The same data, typed in two or three times.")),
         (t("Kennis in hoofden", "Knowledge in heads"), t("Eén collega met vakantie, en het werk ligt stil.", "One colleague on holiday, and work stops.")),
-        (t("Een pilot zonder vervolg", "A pilot that went nowhere"), t("Er draait iets met AI. Wat het opbrengt, weet niemand.", "Something with AI is running. Nobody knows what it brings in.")),
-        (t("Een offerte die je niet kan beoordelen", "A quote you can't judge"), t("Lost ze wel het juiste probleem op?", "Does it even solve the right problem?")),
     ]
+    # de nummers volgen de zes stappen op de pagina Aanpak
     stappen = [
-        (t("Analyse", "Analysis"), t("We volgen het werk zoals het echt loopt, ook de uitzonderingen.", "We follow the work as it really runs, exceptions included.")),
-        (t("Keuzes", "Choices"), t("Wat mag weg, wat blijft, wat kan anders?", "What can go, what stays, what could change?")),
-        (t("Prioriteiten", "Priorities"), t("Wat eerst, wat later, wat niet nu. Dat wordt je AI-strategie en roadmap.", "What comes first, what later, what not now. That becomes your AI strategy and roadmap.")),
-        (t("Beslissen", "Decision"), t("Bouwen, aanpassen, uitstellen of stoppen. Wij adviseren, jij hakt de knoop door.", "Build, adjust, postpone or stop. We advise, you make the call.")),
-        (t("Workflows en oplossing", "Workflows and solution"), t("Eerst het nieuwe werk: rollen, afdelingen en hoe er gewerkt wordt. Dan de software die erbij past.", "First the new way of working: roles, departments and how the work gets done. Then the software to match.")),
-        (t("Adoptie", "Adoption"), t("We streven ernaar dat niemand nog over de technologie hoeft na te denken.", "Our aim is that nobody has to think about the technology any more.")),
+        ("1", t("Analyse", "Analysis"), t("Van buiten naar binnen", "From the outside in"), t("We volgen het werk zoals het echt loopt, ook de uitzonderingen.", "We follow the work as it really runs, exceptions included."), "aanpak", t("Meer over de analyse", "More about the analysis")),
+        ("2–4", t("Beslissen", "Decision"), t("Keuzes en prioriteiten", "Choices and priorities"), t("Wat mag weg, wat eerst, wat niet nu. Dat wordt je AI-strategie en roadmap.", "What can go, what comes first, what not now. That becomes your AI strategy and roadmap."), "aanpak", t("Meer over beslissen", "More about deciding")),
+        ("5", t("Bouwen", "Build"), t("Op jouw maat", "Made to measure"), t("Eerst het nieuwe werk, dan de software die erbij past. Stap voor stap, naast je pakketten.", "First the new way of working, then the software to match. Step by step, next to your packages."), "maat", t("Meer over op maat", "More about tailor-made")),
+        ("6", t("Adoptie", "Adoption"), t("Je mensen mee", "Your people on board"), t("We streven ernaar dat niemand nog over de technologie hoeft na te denken.", "Our aim is that nobody has to think about the technology any more."), "mensen", t("Meer over je mensen", "More about your people")),
     ]
     team = [
         ("Peter Hoogland", t("Oprichter, strateeg", "Founder, strategist"), "peter-hoogland.jpg", "peterhoogland1"),
         ("Jan Wielemans", t("Oprichter, software-architect", "Founder, software architect"), "jan-wielemans-v5.jpg", "janwielemans"),
         ("Kristof Drossaert", t("Business- en procesanalist", "Business and process analyst"), "kristof-drossaert-v4.jpg", "drostof"),
     ]
-    om = "".join(f'<li><button type="button" aria-pressed="false"><b>{a}</b><i>{b}</i></button></li>' for a, b in omwegen)
-    st = "".join(f'<li><button type="button" data-stap aria-expanded="false"><span>{i}</span>{a}</button><div class="uit"><p>{b}</p></div></li>' for i, (a, b) in enumerate(stappen, 1))
-    tm = "".join(f'<li><div class="portret"><img src="{p.up}assets/team/{f}" alt="{n}" width="900" height="600" loading="lazy"></div><h3>{n}</h3><p>{r}</p><a href="https://www.linkedin.com/in/{l}" target="_blank" rel="noopener" aria-label="{n}, LinkedIn">LinkedIn</a></li>' for n, r, f, l in team)
+    hk = "".join(f'<li class="kaart"><h3>{a}</h3><p>{b}</p></li>' for a, b in herken)
+    st = "".join(f'<li class="kaart"><h3><span>{n}</span> {a}</h3><p class="kaart__sub">{b}</p><p>{c}</p><a class="kaart__link" href="{p.naar(k)}">{d}</a></li>' for n, a, b, c, k, d in stappen)
+    tm = "".join(f'<li class="kaart"><div class="portret"><img src="{p.up}assets/team/{f}" alt="{n}" width="900" height="600" loading="lazy"></div><h3>{n}</h3><p>{r}</p><a href="https://www.linkedin.com/in/{l}" target="_blank" rel="noopener" aria-label="{n}, LinkedIn">LinkedIn</a></li>' for n, r, f, l in team)
+    tm += f'<li class="kaart"><div class="portret portret--open">{WATERMERK}</div><h3>{t("Wie jouw vraag nodig heeft", "Whoever your question needs")}</h3><p>{t("Expert per opdracht", "Expert per assignment")}</p></li>'
     preview = t("Dit is een preview: er is niets verzonden.", "This is a preview: nothing was sent.")
     main = f"""<section class="hero" data-hero>
-<canvas class="hero__net" data-netwerk aria-hidden="true"></canvas>
-<canvas class="hero__doek" role="img" aria-label="{t('Een rode draad die in de knoop zit', 'A red thread tied up in a knot')}"></canvas>
-<div class="hero__rooster"><div class="hero__tekst">
+<div class="licht licht--1"></div><div class="licht licht--2"></div><div class="licht licht--3"></div>
+<canvas data-netwerk aria-hidden="true"></canvas>
+{WATERMERK}
+<div class="hero__rooster">
 {label(t('Beslis- en oplossingspartner voor directies en ondernemers', 'Decision and solution partner for executive teams and business owners'))}
 <h1>{t('<span>Stop met bouwen. </span><span>Analyseer eerst.</span>', '<span>Stop building. </span><span>Analyse first.</span>')}</h1>
-<p class="groot">{t('AI maakt bouwen makkelijker, en dan bouw je al snel je omwegen gewoon na. Wij houden een andere volgorde aan: <b>eerst doorgronden, dan beslissen, dan pas bouwen.</b>', 'AI makes building easier, and before you know it you have rebuilt your detours. We work in a different order: <b>first understand, then decide, only then build.</b>')}</p>
-<p class="hero__cta"><a class="knop" href="#contact">{t('Plan een gesprek', 'Plan a call')}</a><small>{t('30 minuten, gratis', '30 minutes, free')}</small></p></div>
-<div class="hero__plek" aria-hidden="true"></div></div>
+<p class="groot"><b>{t('AI maakt bouwen makkelijker, en dan bouw je al snel je omwegen gewoon na.', 'AI makes building easier, and before you know it you have rebuilt your detours.')}</b></p>
+<div><p class="groot">{t('Wij zoeken eerst uit welk probleem telt. Daarna beslis jij: bouwen, aanpassen, uitstellen of stoppen.', 'We first find out which problem matters. Then you decide: build, adjust, postpone or stop.')}</p>
+<p class="hero__cta"><a class="knop" href="#contact">{t('Plan een gesprek', 'Plan a call')}</a><small>{t('30 minuten, gratis', '30 minutes, free')}</small></p></div></div>
+{rustknop(p)}
 </section>
 
-<section class="vak" id="herken">
-{kop(t('Herken je dit?', 'Sound familiar?'), t('Niemand heeft die omwegen ooit gepland. Er kwam een pakket bij, een Excel, een uitzondering. Na een tijd overziet niemand nog het geheel. Trek gerust een lus recht.', 'Nobody ever planned those detours. First came a software package, then a spreadsheet, then an exception. After a while nobody sees the whole picture any more. Go ahead, pull a loop straight.'))}
-<div class="doek in-r uit-l smal-in-l omwegen" data-omwegen><canvas aria-hidden="true"></canvas><ol>{om}</ol></div>
-<p class="brug">{t('In het echt vraagt dat meer dan een klik. En zet je er AI bovenop, dan riskeer je dat je de omweg automatiseert.', 'In real life it takes more than a click. And if you put AI on top, you risk automating the detour.')}</p>
+<section class="vak vak--greige" id="herken">
+{kop(t('De meeste problemen zitten niet in de software. Ze zitten ervoor.', 'Most problems are not in the software. They start before it.'), t('Er kwam een pakket bij, een Excel, een uitzondering. Zet je daar AI bovenop, dan riskeer je dat je de omweg automatiseert.', 'First came a package, then a spreadsheet, then an exception. If you put AI on top of that, you risk automating the detour.'), t('Herken je dit?', 'Sound familiar?'))}
+<ul class="kaarten">{hk}</ul>
+<div class="kost" id="waarom"><h3>{t('Het denkwerk is nu het grootste werk.', 'Thinking is now the biggest job.')}</h3>
+<div><div class="balken" data-balken><div><span>{t('Vroeger', 'Before')}</span><div class="balken__rij" style="--deel:27%"><span>{t('Denken', 'Thinking')}</span><span>{t('Bouwen', 'Building')}</span></div></div>
+<div class="vandaag"><span>{t('Vandaag', 'Today')}</span><div class="balken__rij" style="--deel:72%"><span>{t('Analyseren, kiezen, beslissen', 'Analysing, choosing, deciding')}</span><span>{t('Bouwen', 'Building')}</span></div></div></div>
+<p class="balken__noot">{t('Illustratie, geen meting.', 'Illustration, not a measurement.')}</p></div></div>
 </section>
 
-<section class="vak vak--greige vak--baan" id="waarom">
-{kop(t('Het denkwerk is nu het grootste werk.', 'Thinking is now the biggest job.'), t('Software bouwen was lang traag, en voor een grondige analyse vooraf bleef er vaak geen tijd of budget over. Nu bouwen vlotter gaat, telt vooral dat je goed uitzoekt wat je bouwt.', 'Building software was slow for a long time, and there was often no time or budget left for a thorough analysis first. Now that building goes faster, what matters most is working out what to build.'), t('Waarom nu?', 'Why now?'))}
-<div class="balken" data-balken><div><span>{t('Vroeger', 'Before')}</span><div class="balken__rij" style="--deel:24%"><span>{t('Denken', 'Thinking')}</span><span>{t('Bouwen', 'Building')}</span></div></div>
-<div class="vandaag"><span>{t('Vandaag', 'Today')}</span><div class="balken__rij" style="--deel:70%"><span>{t('Analyseren, kiezen, beslissen', 'Analysing, choosing, deciding')}</span><span>{t('Bouwen', 'Building')}</span></div></div></div>
-<p class="balken__noot">{t('Illustratie, geen meting.', 'Illustration, not a measurement.')}</p>
+<section class="vak op-nacht gloed-paars" id="aanpak">
+<canvas data-netwerk aria-hidden="true"></canvas>
+{kop(t('Eerst doorgronden. Dan beslissen. Dan pas bouwen.', 'First understand. Then decide. Only then build.'), t('We beginnen bij je mensen en hun werk. Na elke stap beslis jij of we verdergaan.', 'We start with your people and their work. After every step, you decide whether we go on.'), t('Onze werkwijze', 'How we work'))}
+{spoor()}
+<ol class="kaarten kaarten--4">{st}</ol>
+<p class="na paden"><a class="verder" href="{p.naar('aanpak')}">{t('Bekijk elke stap in detail', 'See every step in detail')}</a><a class="verder" href="{p.naar('workshops')}">{t('Zelf leren denken met AI: workshops en trainingen', 'Learn to think with AI yourself: workshops and training')}</a></p>
 </section>
 
-<section class="vak op-nacht gloed-paars" id="aanpak" data-spiraal>
-{SPOOR}
-{kop(t('We werken van buiten naar binnen.', 'We work from the outside in.'), t('We beginnen bij je mensen en hun werk. Na elke stap beslis jij of we verdergaan.', 'We start with your people and their work. After every step, you decide whether we go on.'), t('Onze werkwijze', 'How we work'))}
-<div class="doek in-l uit-l spiraal"><canvas data-buiten="{t('Je mensen', 'Your people')}" data-kern="{t('Werk dat|vanzelf|loopt', 'Work|that just|flows')}" role="img" aria-label="{t('Een draad die in zes stappen naar binnen draait, van je mensen naar werk dat vanzelf loopt', 'A thread winding inwards in six steps, from your people to work that just flows')}"></canvas>
-<div class="spiraal__rooster"><div class="spiraal__plek" aria-hidden="true"></div>
-<div><ol class="stappen">{st}</ol><p class="na"><a class="verder" href="{p.naar('aanpak')}">{t('Bekijk elke stap in detail', 'See every step in detail')}</a></p></div></div></div>
-</section>
-
-<section class="vak op-wijn" id="bouwen" data-pakket data-namen="{t('Bestelling|Planning|Productie|Levering|Factuur', 'Order|Planning|Production|Delivery|Invoice')}">
-{kop(t('Vroeger volgde je bedrijf de software. Nu kan het omgekeerd.', 'Your company used to follow the software. Now it can be the other way round.'), t('Klopt het plan, dan gaan we bouwen: een eigen ERP, CRM, planning of klantenportaal.', 'Once the plan is right, we build: your own ERP, CRM, planning or customer portal.'))}
-<div class="pakket__kop"><div class="schakel"><button type="button" data-kant aria-pressed="true">{t('Standaardpakket', 'Standard package')}</button><button type="button" data-kant aria-pressed="false">{t('Op maat', 'Tailor-made')}</button></div>
-<div class="wissel" aria-live="polite"><p data-kanttekst class="is-aan">{t('Je werk zoekt zijn weg door vakken die voor iedereen gemaakt zijn. De meeste blijven leeg.', 'Your work has to find its way through boxes made for everyone. Most of them stay empty.')}</p><p data-kanttekst>{t('Enkel de stappen die je nodig hebt, in de volgorde van je werk.', 'Only the steps you need, in the order you work.')}</p></div></div>
-<div class="doek in-l uit-r pakket"><canvas role="img" aria-label="{t('Eerst een pakket met veel lege vakken waar het werk omheen moet, daarna enkel de stappen die je nodig hebt', 'First a package full of empty boxes the work has to get around, then only the steps you need')}"></canvas></div>
-</section>
-
-<section class="vak op-wijn op-wijn--vervolg">
-<div class="kop"><h2>{t('We verkopen geen software. We leveren oplossingen.', 'We don’t sell software. We deliver solutions.')}</h2><p class="groot">{t('Zie ons als de architect. Tuinhuis, villa of toren: we tekenen en bouwen op jouw maat.', 'Think of us as the architect. Garden shed, villa or tower: we draw and build to your measure.')}</p></div>
-<div class="doek in-r uit-l bouwplan"><canvas data-lijn="plan" data-kleur="ivoor" data-loopt role="img" aria-label="{t('Een tuinhuis, een villa en een toren, getekend met één draad', 'A garden shed, a villa and a tower, drawn with a single thread')}"></canvas></div>
-<div class="tweeluik"><p>{t('<b>Geen big bang.</b> De nieuwe laag komt naast je pakketten en neemt het stap voor stap over. Boekhouding, kassa, loon en HR blijven staan.', '<b>No big bang.</b> The new layer sits next to your packages and takes over step by step. Accounting, point of sale, payroll and HR stay where they are.')}</p>
-<p>{t('<b>Van jou.</b> Wat we voor jou maken, wordt van jou. Wat dat precies omvat, staat in het contract.', '<b>Yours.</b> What we make for you becomes yours. What that covers exactly is set out in the contract.')}</p></div>
-<p class="na paden"><a class="verder" href="{p.naar('maat')}">{t('Bekijk wat we op maat bouwen', 'See what we build')}</a><a class="verder" href="{p.naar('architectuur')}">{t('Voor je CTO', 'For your CTO')}</a></p>
-</section>
-
-<section class="vak gloed-licht" id="mensen">
-{kop(t('De beste technologie valt niet op.', 'The best technology goes unnoticed.'), t('Een tool installeren gaat snel. Anders gaan werken vraagt tijd. Je mensen zitten dus vanaf de analyse mee aan tafel, en de oplossing werkt waar zij werken: op laptop, gsm of tablet, of via WhatsApp als dat beter past.', 'Installing a tool is quick. Working differently takes time. So your people are at the table from the analysis onwards, and the solution works where they work: on laptop, phone or tablet, or through WhatsApp if that suits them better.'))}
-<div class="doek in-l uit-r uit-dun dunner"><canvas data-lijn="verdwijn" data-kleur="licht" data-loopt role="img" aria-label="{t('Een dikke, verwarde draad die steeds dunner en rechter wordt', 'A thick, tangled thread that becomes ever thinner and straighter')}"></canvas></div>
-<div class="tweeluik"><blockquote>{t('«Wat doe ik nog, als AI een deel van mijn werk doet?»', '“What do I still do, if AI does part of my job?”')}</blockquote>
-<div><p>{t('Zulke vragen leggen we op tafel, ook als niemand ze hardop stelt.', 'We put questions like that on the table, even when nobody asks them out loud.')}</p>
-<p class="na paden"><a class="verder" href="{p.naar('mensen')}">{t('Hoe we je mensen meenemen', 'How we bring your people along')}</a><a class="verder" href="{p.naar('workshops')}">{t('Workshops en trainingen', 'Workshops and training')}</a></p></div></div>
-</section>
-
-<section class="vak vak--greige vak--baan vak--baan-r" id="roedel">
-{kop(t('Met deze mensen zit je aan tafel.', 'These are the people at the table.'), t('Strategie, analyse en software in één gesprek. Per opdracht stellen we de roedel samen.', 'Strategy, analysis and software in one conversation. We put the pack together for each assignment.'), t('De roedel', 'The pack'))}
-<ul class="roedel">{tm}</ul>
+<section class="vak gloed-licht" id="roedel">
+{kop(t('Een roedel op maat van je vraag.', 'A pack made for your question.'), t('Strategie, analyse en software in één gesprek. Per opdracht vullen we de roedel aan met wie jouw vraag nodig heeft.', 'Strategy, analysis and software in one conversation. For each assignment we add the people your question needs.'), t('De roedel', 'The pack'))}
+<ul class="kaarten kaarten--4 roedel">{tm}</ul>
 </section>
 
 <section class="vak op-nacht gloed-rood contact" id="contact">
-<h2>{t('Waar zit de knoop?', 'Where is the knot?')}</h2>
+{label('Contact')}
+<h2>{t('Waar loopt het vast?', 'Where does it get stuck?')}</h2>
 <div class="contact__rooster"><div><p class="groot">{t('Een gesprek van 30 minuten, gratis. Zonder demo en zonder offerte. Misschien ben je daarna al een omweg kwijt.', 'A 30-minute conversation, free. No demo and no quote. You may already be rid of one detour afterwards.')}</p>
 <ol><li>{t('Jij vertelt waar het vastloopt.', 'You tell us where it gets stuck.')}</li><li>{t('Wij stellen de lastige vragen.', 'We ask the awkward questions.')}</li><li>{t('Je hoort waar wij zouden beginnen.', 'You hear where we would start.')}</li></ol>
 <p class="na">{t('Liever mailen?', 'Rather email?')} <a class="verder" href="mailto:hello@brainwolves.be">hello@brainwolves.be</a></p></div>
@@ -213,7 +207,7 @@ def home(p):
 <div><label for="f-org">{t('Organisatie', 'Organisation')}</label><input id="f-org" name="organisatie" autocomplete="organization"></div>
 <div><label for="f-mail">{t('E-mailadres', 'Email address')} *</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
 <div><label for="f-onderwerp">{t('Onderwerp', 'Subject')}</label><select id="f-onderwerp" name="onderwerp"><option value="gesprek">{t('Een eerste gesprek', 'A first conversation')}</option><option value="maat">{t('Een oplossing op maat', 'A tailor-made solution')}</option><option value="workshop">{t('Keynote, workshop, training of coaching', 'Keynote, workshop, training or coaching')}</option><option value="anders">{t('Iets anders', 'Something else')}</option></select></div>
-<div class="vol"><label for="f-bericht">{t('Waar loopt het vast? Twee zinnen is genoeg.', 'Where does it get stuck? Two sentences will do.')}</label><textarea id="f-bericht" name="bericht" rows="4"></textarea></div>
+<div class="vol"><label for="f-bericht">{t('Je vraag, in twee zinnen', 'Your question, in two sentences')}</label><textarea id="f-bericht" name="bericht" rows="4"></textarea></div>
 <div class="vol form__knop"><button class="knop" type="submit">{t('Plan een gesprek', 'Plan a call')}</button></div><p class="vol formmsg" role="status" data-tekst="{preview}"></p></form></div>
 <div class="brief"><p>{t('<b>De Roedelbrief.</b> Eén mail per maand over gedrag, breinen en wat er met AI mogelijk wordt.', '<b>The Pack Letter.</b> One email a month about behaviour, brains and what AI makes possible.')}</p>
 <form method="dialog"><label class="sr" for="n-mail">{t('E-mailadres voor de Roedelbrief', 'Email address for the Pack Letter')}</label><input id="n-mail" name="email" type="email" autocomplete="email" placeholder="{t('E-mailadres', 'Email address')}" required><button class="knop" type="submit">{t('Schrijf me in', 'Sign me up')}</button><span class="formmsg" role="status" data-tekst="{preview}"></span></form></div>
@@ -253,10 +247,10 @@ def aanpak(p):
          t("Wat vandaag niet kan, kan volgend kwartaal misschien wel. Als je wil, nemen we je roadmap regelmatig opnieuw vast.", "What isn't possible today may be possible next quarter. If you like, we revisit your roadmap regularly."),
          t("Directie, bijvoorbeeld elk kwartaal", "Management, every quarter for example"), t("Een roadmap die blijft kloppen", "A roadmap that stays true")),
     ]
-    # één tekening per stap, in dezelfde lijn als de rest van de site
+    # één klein schema per stap
     beeld = [
         '<path d="M4 16H132M108 44H236"/>',
-        '<path d="M4 44C62 44 88 6 56 6S46 50 92 50 156 6 124 6 104 50 156 44 196 28 236 28"/>',
+        '<path d="M4 6C54 6 64 29 118 29H236M4 52C54 52 64 29 118 29M4 29H118"/>',
         '<path d="M4 29H70C104 29 110 6 144 6H236M70 29H236M70 29C104 29 110 52 144 52H236"/>',
         '<path d="M4 6H236M4 29H150M4 52H72"/>',
         '<path class="schim" d="M70 29C104 29 110 6 144 6H236M70 29C104 29 110 52 144 52H236"/><path d="M4 29H236"/>',
@@ -272,7 +266,7 @@ def aanpak(p):
         (t("Stoppen", "Stop"), t("Het lost niet op wat je wil oplossen.", "It doesn't solve what you want solved."), "M0 32H150M150 8V56"),
     ]
     kr = "".join(f'<li><svg viewBox="0 0 240 58" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="{d}"/></svg><div><b>{a}</b><p>{b}</p></div></li>' for a, b, d in kruis)
-    main = f"""<section class="sub"><div class="sub__tekst"><h1>{t('Van buiten naar binnen.', 'From the outside in.')}</h1>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('Van buiten naar binnen.', 'From the outside in.')}</h1>
 <p class="groot">{t('Eerst doorgronden, dan beslissen, dan pas bouwen. Zes stappen, met het zwaartepunt op de eerste. Na elke stap beslis jij of we verdergaan.', 'First understand, then decide, only then build. Six steps, with most of the weight on the first. After every step, you decide whether we go on.')}</p></div></section>
 <section class="vak"><div>{rij}</div></section>
 <section class="vak" style="padding-top:0">{kop(t('Na elke stap dezelfde vraag.', 'After every step, the same question.'), t('Vier antwoorden zijn mogelijk, en alle vier zijn ze goed als ze onderbouwd zijn.', 'There are four possible answers, and all four are good ones if they are well founded.'))}<ul class="kruis">{kr}</ul></section>
@@ -284,9 +278,8 @@ def aanpak(p):
 def maat(p):
     t = p.t
     velden = "<i></i>" * 30
-    main = f"""<section class="sub sub--lijn"><div class="sub__tekst"><h1>{t('Jouw bedrijf past niet in een doos.', 'Your company doesn’t fit in a box.')}</h1>
-<p class="groot">{t('Een eigen ERP, CRM, planning of klantenportaal was lang alleen iets voor heel grote bedrijven. Dat is veranderd. Wij zijn de architect: elk plan begint op een wit blad, of het nu een tuinhuis, een villa of een toren wordt.', 'Your own ERP, CRM, planning or customer portal used to be something for very large companies only. That has changed. We are the architect: every plan starts on a blank sheet, whether it becomes a garden shed, a villa or a tower.')}</p></div>
-<canvas data-lijn="plan" aria-hidden="true"></canvas></section>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('Jouw bedrijf past niet in een doos.', 'Your company doesn’t fit in a box.')}</h1>
+<p class="groot">{t('Een eigen ERP, CRM, planning of klantenportaal was lang alleen iets voor heel grote bedrijven. Dat is veranderd. Wij zijn de architect: elk plan begint op een wit blad, of het nu een tuinhuis, een villa of een toren wordt.', 'Your own ERP, CRM, planning or customer portal used to be something for very large companies only. That has changed. We are the architect: every plan starts on a blank sheet, whether it becomes a garden shed, a villa or a tower.')}</p></div></section>
 
 <section class="vak">{kop(t('Vertrek bij wie ermee werkt.', 'Start from the person using it.'), t('Dezelfde taak, twee keer: een levering verplaatsen naar vrijdag.', 'The same task, twice: moving a delivery to Friday.'))}
 <div class="schermen"><figure><div class="druk" aria-hidden="true"><div class="druk__tabs">{'<i></i>' * 8}</div><div class="druk__velden">{velden}</div>
@@ -329,9 +322,9 @@ def mensen(p):
         (t("«Gaat dit niet te snel?»", "“Isn’t this going too fast?”"), t("Te veel in één keer werkt niet, ook niet met een goede tool. We brengen verandering in stappen die je team aankan.", "Too much at once doesn’t work, not even with a good tool. We bring change in steps your team can handle.")),
     ]
     vr = "".join(f"<details><summary>{a}</summary><div><p>{b}</p></div></details>" for a, b in vragen)
-    main = f"""<section class="sub sub--lijn"><div class="sub__tekst"><h1>{t('De beste technologie valt niet op.', 'The best technology goes unnoticed.')}</h1>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('De beste technologie valt niet op.', 'The best technology goes unnoticed.')}</h1>
 <p class="groot">{t('Mensen hoeven niet te wennen aan een systeem. Het systeem moet verdwijnen in hun werk. Daarom begint adoptie bij ons op dag één.', 'People shouldn’t have to get used to a system. The system should disappear into their work. That is why adoption starts on day one.')}</p></div>
-<canvas data-lijn="verdwijn" role="img" aria-label="{t('Een dikke, verwarde lijn die steeds dunner en rechter wordt', 'A thick, tangled line that becomes ever thinner and straighter')}"></canvas>
+{spoor("weg")}
 <p class="eind"><span>{t('Vandaag loopt de technologie in de weg', 'Today the technology gets in the way')}</span><span>{t('Straks werkt ze, en denk je er niet meer aan', 'Soon it just works, and you stop thinking about it')}</span></p></section>
 <section class="vak">{kop(t('Wat mensen zich afvragen.', 'What people wonder.'), t('Een nieuwe tool installeren lukt in een week. Anders gaan werken niet. Deze vragen horen dus op tafel, ook als niemand ze hardop stelt.', 'Installing a new tool takes a week. Working differently takes longer. So these questions belong on the table, even when nobody asks them out loud.'))}<div class="vragen">{vr}</div></section>
 <section class="vak vak--greige">{kop(t('Vier dingen die we altijd doen.', 'Four things we always do.'))}
@@ -377,7 +370,7 @@ def workshops(p):
             uit += f"""<details><summary><h3>{n}</h3><span class="duur__spoor" aria-hidden="true"><i style="--b:{b}%"></i></span><span class="duur__tijd">{d}</span></summary>
 <div class="duur__meer"><p>{txt}</p><dl><dt>{t('Voor wie', 'For whom')}</dt><dd>{voor}</dd><dt>{t('Je gaat buiten met', 'You leave with')}</dt><dd>{mee}</dd><dt>{t('Prijs', 'Price')}</dt><dd>{t('Op aanvraag', 'On request')}</dd></dl></div></details>"""
         uit += "</div>"
-    main = f"""<section class="sub"><div class="sub__tekst"><h1>{t('Leren denken en beslissen met AI.', 'Learning to think and decide with AI.')}</h1>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('Leren denken en beslissen met AI.', 'Learning to think and decide with AI.')}</h1>
 <p class="groot">{t('Van een keynote van een uur tot een traject van drie maanden. Bij jou ter plaatse, in het Nederlands of het Engels. Hoe langer de balk, hoe meer tijd het vraagt.', 'From a one-hour keynote to a three-month programme. At your place, in Dutch or English. The longer the bar, the more time it takes.')}</p></div></section>
 <section class="vak"><div>{uit}</div></section>
 {slot(p, t('Iets op maat van je team?', 'Something made for your team?'), 'workshop')}"""
@@ -413,7 +406,7 @@ def architectuur(p):
         (t("Grote nieuwe versies", "Major new versions"), t("Samen", "Together"), t("Een upgrade met nieuwe functies is een nieuwe opdracht.", "An upgrade with new features is a new assignment.")),
     ]
     tb = "".join(f'<tr><th scope="row">{a}</th><td class="wie{" wie--wij" if b == wij else ""}">{b}</td><td>{c}</td></tr>' for a, b, c in rijen)
-    main = f"""<section class="sub"><div class="sub__tekst"><h1>{t('Voor wie onder de motorkap kijkt.', 'For those who look under the bonnet.')}</h1>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('Voor wie onder de motorkap kijkt.', 'For those who look under the bonnet.')}</h1>
 <p class="groot">{t('De rest van de site gaat over je bedrijf. Deze pagina is voor je CTO of je IT-partner: hoe we bouwen, waar het draait en wie waarvoor instaat.', 'The rest of this site is about your company. This page is for your CTO or IT partner: how we build, where it runs and who is responsible for what.')}</p></div></section>
 <section class="vak">{kop(t('Vijf lagen, één vaste basis.', 'Five layers, one fixed foundation.'), t('Zo zetten we een oplossing op. De bovenkant volgt je werk, de lagen voor data en beveiliging houden we overal gelijk. Open een laag.', 'This is how we set up a solution. The top follows your work, the data and security layers are kept the same everywhere. Open a layer.'))}<ol class="lagen" data-lagen>{lg}</ol></section>
 <section class="vak vak--greige">{kop(t('Van analyse naar code.', 'From analysis to code.'), t('AI bouwt mee. Een mens keurt twee keer: eerst het plan, dan de code.', 'AI helps build. A person approves twice: first the plan, then the code.'))}<ol class="keten">{kt}</ol></section>
@@ -449,7 +442,7 @@ def faq(p):
         (t("Is het veilig?", "Is it secure?"), t("Beveiliging zit in elke laag van wat we bouwen.", "Security is built into every layer.") + " " + l("architectuur", "Bekijk de architectuur", "See the architecture")),
     ]
     vr = "".join(f"<details><summary>{a}</summary><div><p>{b}</p></div></details>" for a, b in vragen)
-    main = f"""<section class="sub"><div class="sub__tekst"><h1>{t('Wat je ons eerst vraagt.', 'What you ask us first.')}</h1></div></section>
+    main = f"""<section class="sub">{WATERMERK}<div class="sub__tekst"><h1>{t('Wat je ons eerst vraagt.', 'What you ask us first.')}</h1></div></section>
 <section class="vak"><div class="vragen vragen--klein">{vr}</div></section>
 {slot(p, t('Staat je vraag er niet bij?', 'Is your question missing?'))}"""
     return (t("Veelgestelde vragen | Brainwolves", "Frequently asked questions | Brainwolves"), t("Antwoorden over analyse, maatwerk, eigendom, prijs en beveiliging.", "Answers about analysis, tailor-made solutions, ownership, price and security."), main)

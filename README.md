@@ -22,6 +22,11 @@ Teksten staan per taal naast elkaar in `tools/site.py`. Daarna:
     python3 -I tools/site.py
 
 Dat schrijft alle pagina's opnieuw. Pas de `index.html`-bestanden dus niet rechtstreeks aan.
-Vormgeving staat in `assets/bw.css`, de rode draad in `assets/bw.js`.
-De draad loopt per hoofdstuk van marge naar marge: de klassen `in-l`, `in-r`, `uit-l` en `uit-r` op `.doek` moeten kloppen met het vorige en het volgende hoofdstuk.
-Met `?netwerk=uit` achter het adres zie je de opening zonder het bewegende netwerk. Er zijn geen externe bibliotheken.
+Vormgeving staat in `assets/bw.css`, beweging in `assets/bw.js`. Er zijn geen externe bibliotheken.
+
+## Beweging
+
+Alles beweegt traag en subtiel, naar het voorbeeld van de kleurovergang in de banner van brainwolves.be.
+Wat je zelf aanraakt duurt ongeveer .8 seconde (`--tempo`), wat uit zichzelf beweegt duurt veel langer.
+De wolf staat in het logo en verder enkel als vaag watermerk (`.watermerk`).
+Bezoekers kunnen de beweging stilzetten; wie op zijn toestel om minder beweging vraagt, ziet een stilstaande pagina.
